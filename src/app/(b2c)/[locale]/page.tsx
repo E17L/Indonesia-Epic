@@ -5,11 +5,7 @@ import { notFound } from "next/navigation";
 import { BlogPostCard, DestinationCard, PackageCard } from "@/components/b2c/CatalogCards";
 import { Link } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
-import {
-  listPublishedBlogPosts,
-  listPublishedDestinations,
-  listPublishedPackages,
-} from "@/server/cms/wordpress-client";
+import { getHomePageData } from "@/server/services/storefront-service";
 
 export const revalidate = 3600;
 
@@ -39,12 +35,9 @@ export default async function StorefrontHomePage({
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
-  const appLocale = locale as AppLocale;
-  const [t, destinations, packages, posts] = await Promise.all([
+  const [t, data] = await Promise.all([
     getTranslations("home"),
-    listPublishedDestinations(appLocale),
-    listPublishedPackages(appLocale),
-    listPublishedBlogPosts(appLocale),
+    getHomePageData(locale as AppLocale),
   ]);
 
   return (
@@ -77,7 +70,7 @@ export default async function StorefrontHomePage({
             </Link>
           </div>
           <div className="card-grid">
-            {destinations.slice(0, 4).map((d) => (
+            {data.featuredDestinations.map((d) => (
               <DestinationCard key={d.id} destination={d} />
             ))}
           </div>
@@ -96,7 +89,7 @@ export default async function StorefrontHomePage({
             </Link>
           </div>
           <div className="card-grid">
-            {packages.slice(0, 4).map((p) => (
+            {data.featuredPackages.map((p) => (
               <PackageCard key={p.id} pkg={p} />
             ))}
           </div>
@@ -115,7 +108,7 @@ export default async function StorefrontHomePage({
             </Link>
           </div>
           <div className="card-grid">
-            {posts.slice(0, 3).map((post) => (
+            {data.latestPosts.map((post) => (
               <BlogPostCard key={post.id} post={post} />
             ))}
           </div>

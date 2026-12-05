@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DestinationCard } from "@/components/b2c/CatalogCards";
 import { routing, type AppLocale } from "@/i18n/routing";
-import { listPublishedDestinations } from "@/server/cms/wordpress-client";
+import { getDestinationsCatalogData } from "@/server/services/storefront-service";
 
 export const revalidate = 3600;
 
@@ -34,7 +34,7 @@ export default async function DestinationsDirectoryPage({
 
   const [t, destinations] = await Promise.all([
     getTranslations("destinations"),
-    listPublishedDestinations(locale as AppLocale),
+    getDestinationsCatalogData(locale as AppLocale),
   ]);
 
   return (

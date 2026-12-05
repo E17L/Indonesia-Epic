@@ -1,4 +1,7 @@
 import { and, asc, eq, gt, sql } from "drizzle-orm";
+import { z } from "zod";
+import { getPublishedPackageBySlug, verifyPackagePublished } from "@/server/cms/wordpress-client";
+import { getDb } from "@/server/db/client";
 import { tourSchedules } from "@/server/db/schema";
 import type { Db } from "@/server/db/types";
 
@@ -82,4 +85,53 @@ export async function listPublicSchedules(
       currency: r.currency,
     };
   });
+}
+
+const packageIdParamSchema = z.object({
+  packageId: z.string().trim().min(1).max(100),
+});
+
+const packageSlugParamSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(255)
+  .regex(/^[a-z0-9-]+$/i, "Invalid package slug");
+
+/**
+ * Resolves public schedules for `GET /api/schedules?packageId=...`, enforcing
+ * WordPress `published` status (`BR-1`) before querying PostgreSQL.
+ */
+export async function getPublicSchedulesByPackageId(
+  rawPackageId: string,
+): Promise<{ schedules: PublicScheduleDto[] }> {
+  const { packageId } = packageIdParamSchema.parse({ packageId: rawPackageId });
+  const publishedPkg = await verifyPackagePublished(packageId);
+  if (!publishedPkg || !process.env.DATABASE_URL) {
+    return { schedules: [] };
+  }
+  const schedules = await listPublicSchedules(getDb(), { wpPackageId: publishedPkg.id });
+  return { schedules };
+}
+
+export type PackageSlugAvailabilityResult =
+  | { found: false }
+  | { found: true; packageId: string; slug: string; schedules: PublicScheduleDto[] };
+
+/**
+ * Resolves public schedules for `GET /api/packages/[slug]/availability`, enforcing
+ * WordPress `published` status (`BR-1`).
+ */
+export async function getPublicPackageAvailabilityBySlug(
+  rawSlug: string,
+): Promise<PackageSlugAvailabilityResult> {
+  const slug = packageSlugParamSchema.parse(rawSlug);
+  const pkg = await getPublishedPackageBySlug(slug);
+  if (!pkg) {
+    return { found: false };
+  }
+  const schedules = process.env.DATABASE_URL
+    ? await listPublicSchedules(getDb(), { wpPackageId: pkg.id })
+    : [];
+  return { found: true, packageId: pkg.id, slug: pkg.slug, schedules };
 }

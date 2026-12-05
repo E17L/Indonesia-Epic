@@ -5,22 +5,14 @@ import { notFound } from "next/navigation";
 import { PackageCard } from "@/components/b2c/CatalogCards";
 import { routing, type AppLocale } from "@/i18n/routing";
 import {
-  getPublishedDestinationBySlug,
-  listPublishedDestinations,
-  listPublishedPackages,
-} from "@/server/cms/wordpress-client";
+  getDestinationDetailData,
+  listLocalizedDestinationParams,
+} from "@/server/services/storefront-service";
 
 export const revalidate = 3600;
 
 export async function generateStaticParams() {
-  const items: Array<{ locale: string; slug: string }> = [];
-  for (const locale of routing.locales) {
-    const destinations = await listPublishedDestinations(locale);
-    for (const d of destinations) {
-      items.push({ locale, slug: d.slug });
-    }
-  }
-  return items;
+  return listLocalizedDestinationParams();
 }
 
 export async function generateMetadata({
@@ -30,11 +22,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
-  const destination = await getPublishedDestinationBySlug(slug, locale);
-  if (!destination) return {};
+  const data = await getDestinationDetailData(slug, locale);
+  if (!data) return {};
   return {
-    title: destination.name,
-    description: destination.tagline,
+    title: data.destination.name,
+    description: data.destination.tagline,
     alternates: {
       languages: { en: `/en/destinations/${slug}`, id: `/id/destinations/${slug}` },
     },
@@ -50,14 +42,13 @@ export default async function DestinationDetailPage({
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
-  const appLocale = locale as AppLocale;
-  const [t, destination, packages] = await Promise.all([
+  const [t, data] = await Promise.all([
     getTranslations("destinations"),
-    getPublishedDestinationBySlug(slug, appLocale),
-    listPublishedPackages(appLocale, { destinationSlug: slug }),
+    getDestinationDetailData(slug, locale as AppLocale),
   ]);
 
-  if (!destination) notFound();
+  if (!data) notFound();
+  const { destination, packages } = data;
 
   return (
     <main>
@@ -82,10 +73,10 @@ export default async function DestinationDetailPage({
               height={destination.heroImage.height}
               className="detail-hero-img"
             />
-            <p style={{ fontSize: "1.02rem" }}>{destination.description}</p>
+            <p className="lead-copy">{destination.description}</p>
           </div>
           <aside className="surface-panel">
-            <h2 style={{ marginTop: 0, fontSize: "1.2rem" }}>{t("highlights")}</h2>
+            <h2 className="panel-heading-sm">{t("highlights")}</h2>
             <ul className="check-list">
               {destination.highlights.map((h) => (
                 <li key={h}>{h}</li>
@@ -101,7 +92,7 @@ export default async function DestinationDetailPage({
             <h2>{t("packagesInRegion", { name: destination.name })}</h2>
           </div>
           {packages.length === 0 ? (
-            <p style={{ color: "var(--ink-muted)" }}>{t("noPackagesYet")}</p>
+            <p className="muted-copy">{t("noPackagesYet")}</p>
           ) : (
             <div className="card-grid">
               {packages.map((pkg) => (

@@ -5,19 +5,15 @@ import { notFound } from "next/navigation";
 import { ScheduleAvailabilityPanel } from "@/components/b2c/ScheduleAvailabilityPanel";
 import { Link } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
-import { getPublishedPackageBySlug, listPublishedPackages } from "@/server/cms/wordpress-client";
+import {
+  getPackageDetailData,
+  listLocalizedPackageParams,
+} from "@/server/services/storefront-service";
 
 export const revalidate = 3600;
 
 export async function generateStaticParams() {
-  const items: Array<{ locale: string; slug: string }> = [];
-  for (const locale of routing.locales) {
-    const packages = await listPublishedPackages(locale);
-    for (const p of packages) {
-      items.push({ locale, slug: p.slug });
-    }
-  }
-  return items;
+  return listLocalizedPackageParams();
 }
 
 export async function generateMetadata({
@@ -27,7 +23,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
-  const pkg = await getPublishedPackageBySlug(slug, locale);
+  const pkg = await getPackageDetailData(slug, locale);
   if (!pkg) return {};
   return {
     title: pkg.title,
@@ -50,7 +46,7 @@ export default async function PackageDetailPage({
   const appLocale = locale as AppLocale;
   const [t, pkg] = await Promise.all([
     getTranslations("packages"),
-    getPublishedPackageBySlug(slug, appLocale),
+    getPackageDetailData(slug, appLocale),
   ]);
 
   if (!pkg) notFound();
@@ -84,24 +80,24 @@ export default async function PackageDetailPage({
               className="detail-hero-img"
             />
 
-            <div className="surface-panel" style={{ marginBottom: "1.5rem" }}>
-              <h2 style={{ marginTop: 0, fontSize: "1.25rem" }}>{t("overview")}</h2>
+            <div className="surface-panel surface-panel-spaced">
+              <h2 className="panel-heading">{t("overview")}</h2>
               <p>{pkg.description}</p>
               {pkg.meetingPoint ? (
-                <p style={{ marginBottom: 0, fontSize: "0.93rem", color: "var(--ink-muted)" }}>
+                <p className="panel-note">
                   <strong>{t("meetingPoint")}:</strong> {pkg.meetingPoint}
                 </p>
               ) : null}
             </div>
 
-            <div className="surface-panel" style={{ marginBottom: "1.5rem" }}>
-              <h2 style={{ marginTop: 0, fontSize: "1.25rem" }}>{t("itinerary")}</h2>
+            <div className="surface-panel surface-panel-spaced">
+              <h2 className="panel-heading">{t("itinerary")}</h2>
               <ol className="itinerary-list">
                 {pkg.itinerary.map((day) => (
                   <li key={day.dayNumber} className="itinerary-item">
                     <span className="badge badge-brand">{t("dayLabel", { day: day.dayNumber })}</span>
                     <h3>{day.title}</h3>
-                    <p style={{ margin: 0 }}>{day.summary}</p>
+                    <p className="itinerary-summary">{day.summary}</p>
                     <div className="itinerary-meta">
                       <span>
                         <strong>{t("meals")}:</strong> {day.meals}
@@ -120,7 +116,7 @@ export default async function PackageDetailPage({
 
             <div className="card-grid">
               <div className="surface-panel">
-                <h2 style={{ marginTop: 0, fontSize: "1.1rem" }}>{t("inclusions")}</h2>
+                <h2 className="panel-heading-sm">{t("inclusions")}</h2>
                 <ul className="check-list">
                   {pkg.inclusions.map((item) => (
                     <li key={item}>{item}</li>
@@ -128,7 +124,7 @@ export default async function PackageDetailPage({
                 </ul>
               </div>
               <div className="surface-panel">
-                <h2 style={{ marginTop: 0, fontSize: "1.1rem" }}>{t("exclusions")}</h2>
+                <h2 className="panel-heading-sm">{t("exclusions")}</h2>
                 <ul className="check-list">
                   {pkg.exclusions.map((item) => (
                     <li key={item}>{item}</li>

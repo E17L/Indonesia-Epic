@@ -1,24 +1,22 @@
 "use client";
 
-import { useLocale } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
-import { SUPPORTED_LOCALES } from "@/i18n/routing";
+import { useLocaleSwitch } from "@/hooks/useLocaleSwitch";
+import { Link } from "@/i18n/navigation";
 
 export function LocaleSwitcher() {
-  const current = useLocale();
-  const pathname = usePathname();
+  const options = useLocaleSwitch();
 
   return (
     <div className="locale-switcher" role="group" aria-label="Language">
-      {SUPPORTED_LOCALES.map((loc) => (
+      {options.map((opt) => (
         <Link
-          key={loc}
-          href={pathname}
-          locale={loc}
+          key={opt.locale}
+          href={opt.href}
+          locale={opt.locale}
           className="locale-pill"
-          aria-current={loc === current ? "true" : undefined}
+          aria-current={opt.isCurrent ? "true" : undefined}
         >
-          {loc.toUpperCase()}
+          {opt.label}
         </Link>
       ))}
     </div>

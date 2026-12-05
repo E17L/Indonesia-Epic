@@ -4,19 +4,15 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
-import { getPublishedBlogPostBySlug, listPublishedBlogPosts } from "@/server/cms/wordpress-client";
+import {
+  getBlogPostDetailData,
+  listLocalizedBlogParams,
+} from "@/server/services/storefront-service";
 
 export const revalidate = 3600;
 
 export async function generateStaticParams() {
-  const items: Array<{ locale: string; slug: string }> = [];
-  for (const locale of routing.locales) {
-    const posts = await listPublishedBlogPosts(locale);
-    for (const p of posts) {
-      items.push({ locale, slug: p.slug });
-    }
-  }
-  return items;
+  return listLocalizedBlogParams();
 }
 
 export async function generateMetadata({
@@ -26,11 +22,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
-  const post = await getPublishedBlogPostBySlug(slug, locale);
-  if (!post) return {};
+  const data = await getBlogPostDetailData(slug, locale);
+  if (!data) return {};
   return {
-    title: post.title,
-    description: post.excerpt,
+    title: data.post.title,
+    description: data.post.excerpt,
     alternates: {
       languages: { en: `/en/blog/${slug}`, id: `/id/blog/${slug}` },
     },
@@ -46,20 +42,13 @@ export default async function BlogPostDetailPage({
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
-  const appLocale = locale as AppLocale;
-  const [t, post] = await Promise.all([
+  const [t, data] = await Promise.all([
     getTranslations("blog"),
-    getPublishedBlogPostBySlug(slug, appLocale),
+    getBlogPostDetailData(slug, locale as AppLocale),
   ]);
 
-  if (!post) notFound();
-
-  const formattedDate = new Intl.DateTimeFormat(appLocale === "id" ? "id-ID" : "en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(post.publishedAt));
+  if (!data) notFound();
+  const { post, formattedPublishedDate } = data;
 
   return (
     <main>
@@ -71,7 +60,7 @@ export default async function BlogPostDetailPage({
           </div>
           <h1>{post.title}</h1>
           <p>
-            {t("byAuthor", { author: post.authorName })} · {formattedDate}
+            {t("byAuthor", { author: post.authorName })} · {formattedPublishedDate}
           </p>
         </div>
       </div>
@@ -88,7 +77,7 @@ export default async function BlogPostDetailPage({
           />
           {/* Sanitized server-side via sanitizeCmsHtml() before returning from wordpress-client */}
           <div dangerouslySetInnerHTML={{ __html: post.contentHtml }} />
-          <p style={{ marginTop: "2.5rem" }}>
+          <p className="prose-back">
             <Link href="/blog" className="section-link">
               ← {t("backToJournal")}
             </Link>

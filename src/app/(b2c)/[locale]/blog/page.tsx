@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BlogPostCard } from "@/components/b2c/CatalogCards";
 import { routing, type AppLocale } from "@/i18n/routing";
-import { listPublishedBlogPosts } from "@/server/cms/wordpress-client";
+import { getBlogCatalogData } from "@/server/services/storefront-service";
 
 export const revalidate = 3600;
 
@@ -34,7 +34,7 @@ export default async function BlogDirectoryPage({
 
   const [t, posts] = await Promise.all([
     getTranslations("blog"),
-    listPublishedBlogPosts(locale as AppLocale),
+    getBlogCatalogData(locale as AppLocale),
   ]);
 
   return (

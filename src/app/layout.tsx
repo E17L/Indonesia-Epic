@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { themeCssVariablesText } from "@/theme/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,6 +14,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <style id="app-theme" dangerouslySetInnerHTML={{ __html: themeCssVariablesText }} />
+      </head>
       <body>{children}</body>
     </html>
   );

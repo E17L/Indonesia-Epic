@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PackageCard } from "@/components/b2c/CatalogCards";
 import { routing, type AppLocale } from "@/i18n/routing";
-import { listPublishedPackages } from "@/server/cms/wordpress-client";
+import { getPackagesCatalogData } from "@/server/services/storefront-service";
 
 export const revalidate = 3600;
 
@@ -34,7 +34,7 @@ export default async function PackagesCatalogPage({
 
   const [t, packages] = await Promise.all([
     getTranslations("packages"),
-    listPublishedPackages(locale as AppLocale),
+    getPackagesCatalogData(locale as AppLocale),
   ]);
 
   return (
