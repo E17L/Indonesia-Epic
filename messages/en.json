@@ -1,0 +1,74 @@
+{
+  "nav": {
+    "brand": "Indonesia Epic",
+    "destinations": "Destinations",
+    "packages": "Tour Packages",
+    "blog": "Travel Journal",
+    "switchToEn": "EN",
+    "switchToId": "ID"
+  },
+  "home": {
+    "eyebrow": "Curated Archipelago Journeys",
+    "heroTitle": "Explore Indonesia with Real-Time Departure Guarantees",
+    "heroSubtitle": "Small-group expeditions across volcanic highlands, coral triangles, and living heritage — backed by live seat availability.",
+    "browsePackages": "Browse Tour Packages",
+    "exploreDestinations": "Explore Destinations",
+    "featuredDestinations": "Featured Destinations",
+    "featuredDestinationsSub": "Hand-picked regions led by licensed local expedition guides.",
+    "viewAllDestinations": "All destinations",
+    "featuredPackages": "Popular Tour Packages",
+    "featuredPackagesSub": "Departures with live seat counts and transparent retail rates.",
+    "viewAllPackages": "All packages",
+    "latestJournal": "From the Travel Journal",
+    "latestJournalSub": "Seasonality guides, packing checklists, and regional dispatches.",
+    "readJournal": "All articles"
+  },
+  "destinations": {
+    "title": "Destinations Across the Archipelago",
+    "subtitle": "Discover volcanic calderas, marine sanctuaries, and cultural heartlands.",
+    "highlights": "Region Highlights",
+    "packagesInRegion": "Tours in {name}",
+    "noPackagesYet": "New departures for this destination are being scheduled.",
+    "exploreRegion": "Explore region"
+  },
+  "packages": {
+    "title": "Tour Packages",
+    "subtitle": "Every departure shares one live inventory pool — reserve your seats online in minutes.",
+    "duration": "{days}D / {nights}N",
+    "viewDetails": "View Itinerary & Dates",
+    "overview": "Journey Overview",
+    "itinerary": "Day-by-Day Itinerary",
+    "dayLabel": "Day {day}",
+    "meals": "Meals",
+    "stay": "Stay",
+    "inclusions": "Included",
+    "exclusions": "Not Included",
+    "meetingPoint": "Meeting Point",
+    "departuresTitle": "Upcoming Departures & Live Availability",
+    "departuresSubtitle": "Seat counts update in real time. Checkout opens in Phase 4.",
+    "loadingSchedules": "Checking live seat availability…",
+    "noSchedules": "No open departures are currently available before cutoff.",
+    "scheduleError": "Unable to load live availability right now. Please refresh.",
+    "departure": "Departure",
+    "return": "Return",
+    "cutoff": "Booking Cutoff (WIB)",
+    "seatsLeft": "{count} seats left",
+    "soldOut": "Full",
+    "adultRate": "Adult",
+    "childRate": "Child",
+    "selectDeparture": "Reserve Seats",
+    "checkoutSoon": "Online checkout opens soon"
+  },
+  "blog": {
+    "title": "Travel Journal",
+    "subtitle": "Field notes, seasonal planning advice, and destination stories.",
+    "readingTime": "{minutes} min read",
+    "byAuthor": "By {author}",
+    "readArticle": "Read article",
+    "backToJournal": "Back to Travel Journal"
+  },
+  "footer": {
+    "tagline": "Curated tours across Indonesia with verified local operators and instant confirmation.",
+    "AllRightsReserved": "© {year} Indonesia Epic. All rights reserved."
+  }
+}

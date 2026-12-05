@@ -1,0 +1,74 @@
+{
+  "nav": {
+    "brand": "Indonesia Epic",
+    "destinations": "Destinasi",
+    "packages": "Paket Wisata",
+    "blog": "Jurnal Perjalanan",
+    "switchToEn": "EN",
+    "switchToId": "ID"
+  },
+  "home": {
+    "eyebrow": "Ekspedisi Pilihan Nusantara",
+    "heroTitle": "Jelajahi Indonesia dengan Kepastian Kuota Real-Time",
+    "heroSubtitle": "Perjalanan grup terkurasi melintasi kaldera vulkanik, segitiga terumbu karang, dan warisan budaya dengan ketersediaan kursi langsung.",
+    "browsePackages": "Lihat Paket Wisata",
+    "exploreDestinations": "Jelajahi Destinasi",
+    "featuredDestinations": "Destinasi Unggulan",
+    "featuredDestinationsSub": "Wilayah pilihan bersama pemandu ekspedisi lokal berlisensi.",
+    "viewAllDestinations": "Semua destinasi",
+    "featuredPackages": "Paket Wisata Populer",
+    "featuredPackagesSub": "Jadwal keberangkatan dengan sisa kursi langsung dan harga publik transparan.",
+    "viewAllPackages": "Semua paket",
+    "latestJournal": "Dari Jurnal Perjalanan",
+    "latestJournalSub": "Panduan musim terbaik, persiapan perlengkapan, dan cerita destinasi.",
+    "readJournal": "Semua artikel"
+  },
+  "destinations": {
+    "title": "Destinasi Nusantara",
+    "subtitle": "Temukan pegunungan vulkanik, taman laut, dan pusat budaya terbaik di Indonesia.",
+    "highlights": "Sorotan Wilayah",
+    "packagesInRegion": "Paket Wisata di {name}",
+    "noPackagesYet": "Jadwal keberangkatan baru untuk destinasi ini sedang disiapkan.",
+    "exploreRegion": "Lihat destinasi"
+  },
+  "packages": {
+    "title": "Katalog Paket Wisata",
+    "subtitle": "Setiap jadwal menggunakan kuota kursi real-time — pesan tempat Anda dalam hitungan menit.",
+    "duration": "{days}H / {nights}M",
+    "viewDetails": "Lihat Itinerary & Jadwal",
+    "overview": "Ringkasan Perjalanan",
+    "itinerary": "Itinerary Harian",
+    "dayLabel": "Hari {day}",
+    "meals": "Konsumsi",
+    "stay": "Akomodasi",
+    "inclusions": "Termasuk",
+    "exclusions": "Tidak Termasuk",
+    "meetingPoint": "Titik Kumpul",
+    "departuresTitle": "Jadwal Keberangkatan & Sisa Kuota Live",
+    "departuresSubtitle": "Jumlah kursi diperbarui secara langsung. Pemesanan online hadir di Fase 4.",
+    "loadingSchedules": "Memeriksa ketersediaan kursi secara real-time…",
+    "noSchedules": "Belum ada jadwal aktif yang tersedia sebelum batas waktu pemesanan.",
+    "scheduleError": "Gagal memuat jadwal terbaru. Silakan muat ulang halaman.",
+    "departure": "Berangkat",
+    "return": "Kembali",
+    "cutoff": "Batas Pesan (WIB)",
+    "seatsLeft": "Sisa {count} kursi",
+    "soldOut": "Penuh",
+    "adultRate": "Dewasa",
+    "childRate": "Anak",
+    "selectDeparture": "Pesan Kursi",
+    "checkoutSoon": "Checkout segera hadir"
+  },
+  "blog": {
+    "title": "Jurnal Perjalanan",
+    "subtitle": "Catatan lapangan, panduan musim keberangkatan, dan inspirasi destinasi.",
+    "readingTime": "{minutes} menit baca",
+    "byAuthor": "Oleh {author}",
+    "readArticle": "Baca artikel",
+    "backToJournal": "Kembali ke Jurnal Perjalanan"
+  },
+  "footer": {
+    "tagline": "Paket wisata terkurasi di seluruh Indonesia dengan operator resmi dan konfirmasi instan.",
+    "AllRightsReserved": "© {year} Indonesia Epic. Hak cipta dilindungi."
+  }
+}

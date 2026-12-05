@@ -15,6 +15,16 @@ const int = (fallback: number) => z.coerce.number().int().nonnegative().default(
  */
 const serverEnvSchema = z.object({
   DATABASE_URL: z.string().url().optional(),
+  WORDPRESS_GRAPHQL_URL: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    z.string().url().optional(),
+  ),
+  WORDPRESS_ISR_REVALIDATE_SECONDS: int(3600),
+  REVALIDATE_HMAC_SECRET: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    z.string().min(16).optional(),
+  ),
+  REVALIDATE_MAX_SKEW_SECONDS: int(300),
   APP_PUBLIC_HOST: z.string().default("localhost:3000"),
   APP_PARTNER_HOST: z.string().default("partner.localhost:3000"),
   APP_ADMIN_HOST: z.string().default("admin.localhost:3000"),
@@ -35,4 +45,9 @@ let cached: ServerEnv | undefined;
 export function serverEnv(): ServerEnv {
   cached ??= serverEnvSchema.parse(process.env);
   return cached;
+}
+
+/** Test helper to clear memoized env after mutating `process.env`. */
+export function resetServerEnvCache(): void {
+  cached = undefined;
 }

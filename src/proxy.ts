@@ -1,30 +1,48 @@
+import createIntlMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
+import { routing } from "@/i18n/routing";
 import { resolveHostRouting } from "@/server/http/host-routing";
+
+const handleI18nRouting = createIntlMiddleware(routing);
 
 export function proxy(request: NextRequest): NextResponse {
   const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
-  const decision = resolveHostRouting(host, request.nextUrl.pathname, {
+  const { pathname } = request.nextUrl;
+
+  const decision = resolveHostRouting(host, pathname, {
     publicHost: process.env.APP_PUBLIC_HOST ?? "localhost:3000",
     partnerHost: process.env.APP_PARTNER_HOST ?? "partner.localhost:3000",
     adminHost: process.env.APP_ADMIN_HOST ?? "admin.localhost:3000",
     allowDirectPortalPaths: process.env.NODE_ENV !== "production",
   });
 
-  let response: NextResponse;
   if (decision.action === "not_found") {
-    response = new NextResponse("Not Found", { status: 404 });
-  } else if (decision.action === "rewrite") {
+    return new NextResponse("Not Found", {
+      status: 404,
+      headers: { "Cache-Control": "private, no-store, max-age=0" },
+    });
+  }
+
+  if (decision.action === "rewrite") {
     const url = request.nextUrl.clone();
     url.pathname = decision.pathname;
-    response = NextResponse.rewrite(url);
-  } else {
-    response = NextResponse.next();
+    const response = NextResponse.rewrite(url);
+    response.headers.set("Cache-Control", "private, no-store, max-age=0");
+    return response;
   }
 
   if (decision.cachePrivateNoStore) {
+    const response = NextResponse.next();
     response.headers.set("Cache-Control", "private, no-store, max-age=0");
+    return response;
   }
-  return response;
+
+  // Server API routes are never locale-prefixed.
+  if (pathname === "/api" || pathname.startsWith("/api/")) {
+    return NextResponse.next();
+  }
+
+  return handleI18nRouting(request);
 }
 
 export const config = {

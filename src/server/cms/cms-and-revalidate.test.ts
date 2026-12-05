@@ -1,0 +1,242 @@
+import { NextRequest } from "next/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { buildRevalidationPlan } from "@/server/cms/cache-tags";
+import { signRevalidateWebhook, verifyRevalidateWebhook } from "@/server/cms/revalidate-webhook";
+import { sanitizeCmsHtml } from "@/server/cms/sanitize-html";
+import {
+  clearCmsSnapshotCache,
+  getPublishedPackageBySlug,
+  listPublishedDestinations,
+  listPublishedPackages,
+  verifyPackagePublished,
+} from "@/server/cms/wordpress-client";
+import { resetServerEnvCache } from "@/server/config/env";
+
+const revalidateTagMock = vi.fn();
+const revalidatePathMock = vi.fn();
+
+vi.mock("next/cache", () => ({
+  revalidateTag: (...args: unknown[]) => revalidateTagMock(...args),
+  revalidatePath: (...args: unknown[]) => revalidatePathMock(...args),
+}));
+
+import { POST as revalidateRoutePost } from "@/app/api/revalidate/route";
+
+const TEST_SECRET = "super-secret-wp-webhook-hmac-key-2026";
+
+describe("HMAC webhook verification & /api/revalidate (FR-01)", () => {
+  beforeEach(() => {
+    revalidateTagMock.mockReset();
+    revalidatePathMock.mockReset();
+    process.env.REVALIDATE_HMAC_SECRET = TEST_SECRET;
+    process.env.REVALIDATE_MAX_SKEW_SECONDS = "300";
+    resetServerEnvCache();
+  });
+
+  afterEach(() => {
+    delete process.env.REVALIDATE_HMAC_SECRET;
+    delete process.env.REVALIDATE_MAX_SKEW_SECONDS;
+    resetServerEnvCache();
+  });
+
+  it("accepts a validly signed webhook and purges affected tags & localized paths", async () => {
+    const body = JSON.stringify({ contentType: "package", slug: "bromo-sunrise", wpId: 101 });
+    const ts = Math.floor(Date.now() / 1000);
+    const sig = signRevalidateWebhook(TEST_SECRET, ts, body);
+
+    const req = new NextRequest("http://localhost:3000/api/revalidate", {
+      method: "POST",
+      body,
+      headers: {
+        "content-type": "application/json",
+        "x-wp-webhook-timestamp": String(ts),
+        "x-wp-webhook-signature": sig,
+      },
+    });
+
+    const res = await revalidateRoutePost(req);
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.revalidated).toBe(true);
+    expect(json.paths).toEqual(
+      expect.arrayContaining(["/en/packages/bromo-sunrise", "/id/packages/bromo-sunrise"]),
+    );
+    expect(revalidateTagMock).toHaveBeenCalledWith("cms:package:bromo-sunrise", { expire: 0 });
+    expect(revalidateTagMock).toHaveBeenCalledWith("cms:package-id:101", { expire: 0 });
+    expect(revalidatePathMock).toHaveBeenCalledWith("/en/packages/bromo-sunrise");
+    expect(revalidatePathMock).toHaveBeenCalledWith("/id/packages/bromo-sunrise");
+  });
+
+  it("rejects forged signatures, tampered bodies, and replayed timestamps with 401", async () => {
+    const body = JSON.stringify({ contentType: "post", slug: "packing-for-volcanic-sunrise-treks" });
+    const nowSec = Math.floor(Date.now() / 1000);
+
+    // Forged secret
+    const badSig = signRevalidateWebhook("wrong-secret-key-at-least-16-chars", nowSec, body);
+    const forgedReq = new NextRequest("http://localhost:3000/api/revalidate", {
+      method: "POST",
+      body,
+      headers: {
+        "x-wp-webhook-timestamp": String(nowSec),
+        "x-wp-webhook-signature": badSig,
+      },
+    });
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect((await revalidateRoutePost(forgedReq)).status).toBe(401);
+
+    // Tampered body with original signature
+    const validSig = signRevalidateWebhook(TEST_SECRET, nowSec, body);
+    const tamperedReq = new NextRequest("http://localhost:3000/api/revalidate", {
+      method: "POST",
+      body: JSON.stringify({ contentType: "all" }),
+      headers: {
+        "x-wp-webhook-timestamp": String(nowSec),
+        "x-wp-webhook-signature": validSig,
+      },
+    });
+    expect((await revalidateRoutePost(tamperedReq)).status).toBe(401);
+
+    // Stale replay (10 minutes old > 300s skew)
+    const staleTs = nowSec - 600;
+    const staleSig = signRevalidateWebhook(TEST_SECRET, staleTs, body);
+    const staleReq = new NextRequest("http://localhost:3000/api/revalidate", {
+      method: "POST",
+      body,
+      headers: {
+        "x-wp-webhook-timestamp": String(staleTs),
+        "x-wp-webhook-signature": staleSig,
+      },
+    });
+    expect((await revalidateRoutePost(staleReq)).status).toBe(401);
+    warnSpy.mockRestore();
+    expect(revalidateTagMock).not.toHaveBeenCalled();
+  });
+
+  it("returns 503 when REVALIDATE_HMAC_SECRET is not configured", async () => {
+    delete process.env.REVALIDATE_HMAC_SECRET;
+    resetServerEnvCache();
+    const req = new NextRequest("http://localhost:3000/api/revalidate", { method: "POST", body: "{}" });
+    expect((await revalidateRoutePost(req)).status).toBe(503);
+  });
+
+  it("verifyRevalidateWebhook distinguishes missing headers and bad timestamps", () => {
+    expect(
+      verifyRevalidateWebhook({
+        secret: TEST_SECRET,
+        rawBody: "{}",
+        signatureHeader: null,
+        timestampHeader: null,
+        maxSkewSeconds: 300,
+      }),
+    ).toEqual({ ok: false, reason: "MISSING_HEADERS" });
+
+    expect(
+      verifyRevalidateWebhook({
+        secret: TEST_SECRET,
+        rawBody: "{}",
+        signatureHeader: "sha256=" + "a".repeat(64),
+        timestampHeader: "not-a-timestamp",
+        maxSkewSeconds: 300,
+      }),
+    ).toEqual({ ok: false, reason: "INVALID_TIMESTAMP" });
+  });
+
+  it("buildRevalidationPlan covers destination, post, and all scopes", () => {
+    expect(buildRevalidationPlan({ contentType: "destination", slug: "komodo-flores" }).paths).toContain(
+      "/id/destinations/komodo-flores",
+    );
+    expect(buildRevalidationPlan({ contentType: "all" }).tags).toContain("cms:all");
+  });
+});
+
+describe("sanitizeCmsHtml", () => {
+  it("strips scripts, iframes, inline handlers, and javascript: URLs", () => {
+    const dirty = `<p onclick="evil()">Safe text</p><script>alert(1)</script><iframe src="https://evil.example"></iframe><a href="javascript:alert(2)">Bad</a><a href="https://indonesiaepic.example">Good</a>`;
+    const clean = sanitizeCmsHtml(dirty);
+    expect(clean).toContain("<p>Safe text</p>");
+    expect(clean).toContain('<a href="https://indonesiaepic.example">Good</a>');
+    expect(clean).not.toContain("<script");
+    expect(clean).not.toContain("<iframe");
+    expect(clean).not.toContain("onclick");
+    expect(clean).not.toContain("javascript:");
+  });
+});
+
+describe("WordPress CMS client (FR-02, BR-1, R7)", () => {
+  afterEach(() => {
+    delete process.env.WORDPRESS_GRAPHQL_URL;
+    resetServerEnvCache();
+    clearCmsSnapshotCache();
+    vi.restoreAllMocks();
+  });
+
+  it("exposes only published packages and supports both en and id locales (BR-1)", async () => {
+    const enPackages = await listPublishedPackages("en");
+    const idPackages = await listPublishedPackages("id");
+    expect(enPackages.length).toBeGreaterThanOrEqual(4);
+    expect(idPackages.length).toBe(enPackages.length);
+    expect(enPackages.every((p) => p.status === "published")).toBe(true);
+    expect(enPackages.find((p) => p.id === "998")).toBeUndefined();
+    expect(enPackages.find((p) => p.id === "999")).toBeUndefined();
+
+    // Draft & archived slugs/IDs return null
+    await expect(getPublishedPackageBySlug("unpublished-draft-expedition", "en")).resolves.toBeNull();
+    await expect(getPublishedPackageBySlug("retired-archived-tour", "en")).resolves.toBeNull();
+    await expect(verifyPackagePublished("998")).resolves.toBeNull();
+    await expect(verifyPackagePublished("999")).resolves.toBeNull();
+
+    // Published package resolves in both locales
+    const enPkg = await verifyPackagePublished("101", "en");
+    const idPkg = await verifyPackagePublished("101", "id");
+    expect(enPkg?.slug).toBe("bromo-sunrise");
+    expect(idPkg?.title).not.toBe(enPkg?.title);
+
+    const idDestinations = await listPublishedDestinations("id");
+    expect(idDestinations[0]?.locale).toBe("id");
+  });
+
+  it("falls back to last-known-good snapshot if WordPress suffers a transient 5xx (R7)", async () => {
+    process.env.WORDPRESS_GRAPHQL_URL = "https://cms.example.test/graphql";
+    resetServerEnvCache();
+
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            data: {
+              tourPackages: {
+                nodes: [
+                  {
+                    id: 501,
+                    slug: "live-wp-tour",
+                    status: "published",
+                    title: "Live WP Volcano Tour",
+                    destinationSlug: "east-java-volcanoes",
+                    destinationName: "East Java",
+                    durationDays: 3,
+                    durationNights: 2,
+                    summary: "Summary",
+                    description: "Description",
+                    heroImage: { url: "https://res.cloudinary.com/demo/image/upload/sample.jpg", alt: "Hero" },
+                  },
+                ],
+              },
+            },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      )
+      .mockResolvedValueOnce(new Response("Bad Gateway", { status: 502 }));
+
+    const first = await verifyPackagePublished("501", "en");
+    expect(first).toEqual({ id: "501", slug: "live-wp-tour", title: "Live WP Volcano Tour" });
+
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const secondDuringOutage = await verifyPackagePublished("501", "en");
+    warnSpy.mockRestore();
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(secondDuringOutage).toEqual(first);
+  });
+});

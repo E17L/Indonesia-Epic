@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Indonesia Epic",
-  description: "Tour booking platform",
+  title: {
+    default: "Indonesia Epic — Curated Archipelago Tours",
+    template: "%s | Indonesia Epic",
+  },
+  description: "Real-time Indonesian tour departures across volcanic highlands, marine parks, and cultural islands.",
 };
 
-// Phase 2 introduces locale-prefixed routing with next-intl (en, id).
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );
