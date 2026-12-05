@@ -1,0 +1,38 @@
+import "server-only";
+import { z } from "zod";
+
+const bool = z
+  .enum(["true", "false"])
+  .default("false")
+  .transform((v) => v === "true");
+
+const int = (fallback: number) => z.coerce.number().int().nonnegative().default(fallback);
+
+/**
+ * Server-side configuration. Placeholder business values come from
+ * docs/DECISIONS.md and are intentionally env-driven so they can change
+ * without a code release.
+ */
+const serverEnvSchema = z.object({
+  DATABASE_URL: z.string().url().optional(),
+  APP_PUBLIC_HOST: z.string().default("localhost:3000"),
+  APP_PARTNER_HOST: z.string().default("partner.localhost:3000"),
+  APP_ADMIN_HOST: z.string().default("admin.localhost:3000"),
+  BOOKING_HOLD_MINUTES_DOKU: int(30),
+  BOOKING_HOLD_MINUTES_BANK_TRANSFER: int(1440),
+  MAGIC_LINK_TTL_DAYS_AFTER_DEPARTURE: int(7),
+  B2B_OVERDUE_GRACE_DAYS: int(3),
+  B2B_PRICE_ROUNDING_UNIT: int(1000),
+  FEATURE_DP: bool,
+  FEATURE_B2B_CREDIT: bool,
+  FEATURE_WHITE_LABEL_VOUCHER: bool,
+});
+
+export type ServerEnv = z.infer<typeof serverEnvSchema>;
+
+let cached: ServerEnv | undefined;
+
+export function serverEnv(): ServerEnv {
+  cached ??= serverEnvSchema.parse(process.env);
+  return cached;
+}
