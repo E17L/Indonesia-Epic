@@ -8,35 +8,42 @@ const bool = z
 
 const int = (fallback: number) => z.coerce.number().int().nonnegative().default(fallback);
 
+const optionalNonEmpty = (min = 1) =>
+  z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    z.string().min(min).optional(),
+  );
+
+const optionalUrl = z.preprocess(
+  (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+  z.string().url().optional(),
+);
+
 /**
  * Server-side configuration. Placeholder business values come from
  * docs/DECISIONS.md and are intentionally env-driven so they can change
  * without a code release.
  */
 const serverEnvSchema = z.object({
-  DATABASE_URL: z.string().url().optional(),
-  WORDPRESS_GRAPHQL_URL: z.preprocess(
-    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
-    z.string().url().optional(),
-  ),
+  DATABASE_URL: optionalUrl,
+  WORDPRESS_GRAPHQL_URL: optionalUrl,
   WORDPRESS_ISR_REVALIDATE_SECONDS: int(3600),
-  REVALIDATE_HMAC_SECRET: z.preprocess(
-    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
-    z.string().min(16).optional(),
-  ),
+  REVALIDATE_HMAC_SECRET: optionalNonEmpty(16),
   REVALIDATE_MAX_SKEW_SECONDS: int(300),
-  NEXT_PUBLIC_SUPABASE_URL: z.preprocess(
-    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
-    z.string().url().optional(),
-  ),
-  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.preprocess(
-    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
-    z.string().min(10).optional(),
-  ),
-  SUPABASE_SERVICE_ROLE_KEY: z.preprocess(
-    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
-    z.string().min(10).optional(),
-  ),
+  NEXT_PUBLIC_SUPABASE_URL: optionalUrl,
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: optionalNonEmpty(10),
+  SUPABASE_SERVICE_ROLE_KEY: optionalNonEmpty(10),
+  TURNSTILE_SECRET_KEY: optionalNonEmpty(8),
+  UPSTASH_REDIS_REST_URL: optionalUrl,
+  UPSTASH_REDIS_REST_TOKEN: optionalNonEmpty(8),
+  DOKU_CLIENT_ID: optionalNonEmpty(4),
+  DOKU_SECRET_KEY: optionalNonEmpty(16),
+  DOKU_BASE_URL: z.string().url().default("https://api-sandbox.doku.com"),
+  RESEND_API_KEY: optionalNonEmpty(8),
+  RESEND_FROM_EMAIL: z.string().default("Indonesia Epic <bookings@indonesiaepic.com>"),
+  RESEND_WEBHOOK_SECRET: optionalNonEmpty(16),
+  MAX_PENDING_BOOKINGS_PER_EMAIL: int(3),
+  CHECKOUT_RATE_LIMIT_PER_MINUTE: int(10),
   APP_PUBLIC_HOST: z.string().default("localhost:3000"),
   APP_PARTNER_HOST: z.string().default("partner.localhost:3000"),
   APP_ADMIN_HOST: z.string().default("admin.localhost:3000"),

@@ -1,0 +1,194 @@
+import "server-only";
+import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import type { AppLocale } from "@/i18n/routing";
+import { formatCurrency, formatShortDate } from "@/lib/formatters";
+import { serverEnv } from "@/server/config/env";
+import { logger } from "@/server/observability/logger";
+
+export type EmailTemplateName = "booking_confirmation" | "late_payment_refund_pending";
+
+export interface BookingEmailPayload {
+  bookingReference: string;
+  packageTitle: string;
+  departureDate: string;
+  returnDate: string;
+  adultCount: number;
+  childCount: number;
+  totalAmount: number;
+  currency: string;
+  contactName: string;
+}
+
+export interface OutboundEmailMessage {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+}
+
+export type EmailTransport = (msg: OutboundEmailMessage) => Promise<{ providerMessageId: string }>;
+
+let customTransportForTests: EmailTransport | null = null;
+
+export function setEmailTransportForTests(transport: EmailTransport | null): void {
+  customTransportForTests = transport;
+}
+
+function escapeHtml(raw: string): string {
+  return raw
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+/**
+ * Renders localized (`en` / `id`) transactional emails from strictly safe DTO fields.
+ */
+export function renderBookingEmailTemplate(
+  templateName: EmailTemplateName,
+  locale: AppLocale,
+  payload: BookingEmailPayload,
+): { subject: string; html: string; text: string } {
+  const formattedTotal = formatCurrency(payload.totalAmount, payload.currency, locale);
+  const dep = formatShortDate(payload.departureDate, locale);
+  const ret = formatShortDate(payload.returnDate, locale);
+  const safeName = escapeHtml(payload.contactName);
+  const safeTitle = escapeHtml(payload.packageTitle);
+  const safeRef = escapeHtml(payload.bookingReference);
+
+  if (templateName === "late_payment_refund_pending") {
+    if (locale === "id") {
+      const subject = `[${payload.bookingReference}] Pembayaran Diterima Setelah Kedaluwarsa — Proses Refund`;
+      const text = `Halo ${payload.contactName},\n\nPembayaran sebesar ${formattedTotal} untuk ${payload.packageTitle} (${payload.bookingReference}) diterima setelah batas waktu reservasi habis dan kuota jadwal telah penuh. Tim keuangan kami sedang memproses pengembalian dana Anda.`;
+      const html = `<p>Halo <strong>${safeName}</strong>,</p><p>Pembayaran sebesar <strong>${escapeHtml(formattedTotal)}</strong> untuk <strong>${safeTitle}</strong> (<code>${safeRef}</code>) diterima setelah masa tunggu reservasi berakhir dan kursi jadwal telah penuh.</p><p>Tim keuangan kami telah menjadwalkan pengembalian dana penuh dan akan menghubungi Anda segera.</p>`;
+      return { subject, html, text };
+    }
+    const subject = `[${payload.bookingReference}] Late Payment Received — Refund Initiated`;
+    const text = `Hello ${payload.contactName},\n\nYour payment of ${formattedTotal} for ${payload.packageTitle} (${payload.bookingReference}) arrived after the reservation hold expired and the departure is now full. Our finance team has queued a full refund for you.`;
+    const html = `<p>Hello <strong>${safeName}</strong>,</p><p>Your payment of <strong>${escapeHtml(formattedTotal)}</strong> for <strong>${safeTitle}</strong> (<code>${safeRef}</code>) arrived after the hold window expired and the departure is now full.</p><p>Our finance team has queued a full refund and will follow up shortly.</p>`;
+    return { subject, html, text };
+  }
+
+  if (locale === "id") {
+    const subject = `Konfirmasi Pemesanan ${payload.bookingReference} — ${payload.packageTitle}`;
+    const text = [
+      `Halo ${payload.contactName},`,
+      ``,
+      `Pembayaran Anda telah terverifikasi dan pemesanan Anda telah selesai dikonfirmasi.`,
+      `Kode Booking: ${payload.bookingReference}`,
+      `Paket Wisata: ${payload.packageTitle}`,
+      `Tanggal: ${dep} - ${ret}`,
+      `Peserta: ${payload.adultCount} Dewasa, ${payload.childCount} Anak`,
+      `Total Dibayar: ${formattedTotal}`,
+    ].join("\n");
+    const html = `<p>Halo <strong>${safeName}</strong>,</p><p>Pembayaran Anda telah terverifikasi dan pemesanan Anda telah dikonfirmasi.</p><ul><li><strong>Kode Booking:</strong> <code>${safeRef}</code></li><li><strong>Paket Wisata:</strong> ${safeTitle}</li><li><strong>Tanggal:</strong> ${escapeHtml(dep)} – ${escapeHtml(ret)}</li><li><strong>Peserta:</strong> ${payload.adultCount} Dewasa, ${payload.childCount} Anak</li><li><strong>Total Dibayar:</strong> ${escapeHtml(formattedTotal)}</li></ul>`;
+    return { subject, html, text };
+  }
+
+  const subject = `Booking Confirmed ${payload.bookingReference} — ${payload.packageTitle}`;
+  const text = [
+    `Hello ${payload.contactName},`,
+    ``,
+    `Your payment is verified and your reservation is confirmed.`,
+    `Booking Reference: ${payload.bookingReference}`,
+    `Tour Package: ${payload.packageTitle}`,
+    `Dates: ${dep} - ${ret}`,
+    `Travelers: ${payload.adultCount} Adult(s), ${payload.childCount} Child(ren)`,
+    `Total Paid: ${formattedTotal}`,
+  ].join("\n");
+  const html = `<p>Hello <strong>${safeName}</strong>,</p><p>Your payment has been verified and your reservation is confirmed.</p><ul><li><strong>Booking Reference:</strong> <code>${safeRef}</code></li><li><strong>Tour Package:</strong> ${safeTitle}</li><li><strong>Dates:</strong> ${escapeHtml(dep)} – ${escapeHtml(ret)}</li><li><strong>Travelers:</strong> ${payload.adultCount} Adult(s), ${payload.childCount} Child(ren)</li><li><strong>Total Paid:</strong> ${escapeHtml(formattedTotal)}</li></ul>`;
+  return { subject, html, text };
+}
+
+/** Dispatches an email via Resend REST API (`FR-17`). */
+export async function sendTransactionalEmail(
+  msg: OutboundEmailMessage,
+): Promise<{ providerMessageId: string }> {
+  if (customTransportForTests) {
+    return customTransportForTests(msg);
+  }
+
+  const env = serverEnv();
+  if (!env.RESEND_API_KEY) {
+    if (process.env.NODE_ENV !== "production") {
+      const fakeId = `dev-resend-${randomUUID()}`;
+      logger.info("email.dev_dry_run", { subject: msg.subject, providerMessageId: fakeId });
+      return { providerMessageId: fakeId };
+    }
+    throw new Error("RESEND_API_KEY is not configured");
+  }
+
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.RESEND_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: env.RESEND_FROM_EMAIL,
+      to: [msg.to],
+      subject: msg.subject,
+      html: msg.html,
+      text: msg.text,
+    }),
+    signal: AbortSignal.timeout(8_000),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Resend HTTP ${response.status}`);
+  }
+
+  const data = (await response.json()) as { id?: string };
+  if (!data.id) {
+    throw new Error("Resend response missing message id");
+  }
+  return { providerMessageId: data.id };
+}
+
+/**
+ * Verifies Resend (Svix) delivery webhook signatures (`whsec_<base64>` HMAC-SHA256).
+ */
+export function verifyResendWebhookSignature(input: {
+  webhookSecret: string;
+  rawBody: string;
+  svixId: string | null;
+  svixTimestamp: string | null;
+  svixSignature: string | null;
+  maxSkewSeconds?: number;
+  nowMs?: number;
+}): boolean {
+  const { webhookSecret, rawBody, svixId, svixTimestamp, svixSignature } = input;
+  if (!svixId || !svixTimestamp || !svixSignature) return false;
+  if (!/^\d{9,12}$/.test(svixTimestamp.trim())) return false;
+
+  const tsSec = Number(svixTimestamp.trim());
+  const nowSec = Math.floor((input.nowMs ?? Date.now()) / 1000);
+  if (Math.abs(nowSec - tsSec) > (input.maxSkewSeconds ?? 300)) return false;
+
+  const rawKey = webhookSecret.startsWith("whsec_")
+    ? webhookSecret.slice("whsec_".length)
+    : webhookSecret;
+  const keyBytes = Buffer.from(rawKey, "base64");
+  if (keyBytes.length === 0) return false;
+
+  const signedContent = `${svixId.trim()}.${tsSec}.${rawBody}`;
+  const expectedBase64 = createHmac("sha256", keyBytes).update(signedContent, "utf8").digest("base64");
+  const expectedBuf = Buffer.from(expectedBase64, "base64");
+
+  // Svix signature header can hold space-delimited `v1,<base64>` entries during key rotation.
+  const candidates = svixSignature
+    .trim()
+    .split(/\s+/)
+    .map((part) => {
+      const [version, sig] = part.split(",");
+      return version === "v1" && sig ? sig : null;
+    })
+    .filter((v): v is string => Boolean(v));
+
+  return candidates.some((candidate) => {
+    const candidateBuf = Buffer.from(candidate, "base64");
+    return candidateBuf.length === expectedBuf.length && timingSafeEqual(candidateBuf, expectedBuf);
+  });
+}

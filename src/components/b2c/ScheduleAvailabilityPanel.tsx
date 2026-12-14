@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { usePackageAvailability } from "@/hooks/usePackageAvailability";
+import { Link } from "@/i18n/navigation";
 import { formatCurrency, formatCutoffWib, formatShortDate } from "@/lib/formatters";
 
 export function ScheduleAvailabilityPanel({ slug, locale }: { slug: string; locale: string }) {
@@ -48,9 +49,18 @@ export function ScheduleAvailabilityPanel({ slug, locale }: { slug: string; loca
               <div className="schedule-cutoff">
                 {t("cutoff")}: {formatCutoffWib(s.bookingCutoffAt, locale)}
               </div>
-              <button type="button" className="btn btn-primary" disabled title={t("checkoutSoon")}>
-                {s.isFull ? t("soldOut") : t("selectDeparture")}
-              </button>
+              {s.isFull ? (
+                <button type="button" className="btn btn-primary" disabled>
+                  {t("soldOut")}
+                </button>
+              ) : (
+                <Link
+                  href={`/checkout?packageSlug=${encodeURIComponent(slug)}&scheduleId=${encodeURIComponent(s.id)}`}
+                  className="btn btn-primary"
+                >
+                  {t("selectDeparture")}
+                </Link>
+              )}
             </div>
           ))}
         </div>
