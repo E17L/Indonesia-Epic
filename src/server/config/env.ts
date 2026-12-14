@@ -25,6 +25,18 @@ const serverEnvSchema = z.object({
     z.string().min(16).optional(),
   ),
   REVALIDATE_MAX_SKEW_SECONDS: int(300),
+  NEXT_PUBLIC_SUPABASE_URL: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    z.string().url().optional(),
+  ),
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    z.string().min(10).optional(),
+  ),
+  SUPABASE_SERVICE_ROLE_KEY: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    z.string().min(10).optional(),
+  ),
   APP_PUBLIC_HOST: z.string().default("localhost:3000"),
   APP_PARTNER_HOST: z.string().default("partner.localhost:3000"),
   APP_ADMIN_HOST: z.string().default("admin.localhost:3000"),

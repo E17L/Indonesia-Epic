@@ -15,6 +15,8 @@
     "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "drizzle-orm": "^0.45.4",
     "next": "^16.5.0",
     "next-intl": "^4.16.3",

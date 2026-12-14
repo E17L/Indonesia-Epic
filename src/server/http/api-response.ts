@@ -1,19 +1,36 @@
 import "server-only";
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { ZodError } from "zod";
 import { DomainError, type DomainErrorCode } from "@/server/domain/errors";
 import { logger } from "@/server/observability/logger";
 
+export async function parseJsonBody(request: NextRequest): Promise<unknown> {
+  try {
+    return await request.json();
+  } catch {
+    throw new DomainError("VALIDATION_FAILED", "Request body must be valid JSON");
+  }
+}
+
 const STATUS_BY_DOMAIN_CODE: Record<DomainErrorCode, number> = {
   VALIDATION_FAILED: 400,
-  SCHEDULE_NOT_FOUND: 404,
-  BOOKING_NOT_FOUND: 404,
+  UNAUTHORIZED: 401,
+  INVALID_CREDENTIALS: 401,
+  FORBIDDEN: 403,
   AGENCY_NOT_APPROVED: 403,
+  SCHEDULE_NOT_FOUND: 404,
+  TIER_NOT_FOUND: 404,
+  BOOKING_NOT_FOUND: 404,
+  CAPACITY_EXCEEDED_OR_UNAVAILABLE: 409,
+  CAPACITY_BELOW_RESERVED: 409,
+  DUPLICATE_TIER_NAME: 409,
+  BOOKING_NOT_CANCELLABLE: 409,
+  PACKAGE_NOT_PUBLISHED: 422,
   PAYMENT_METHOD_NOT_ALLOWED: 422,
   PAYMENT_PLAN_NOT_ALLOWED: 422,
-  CAPACITY_EXCEEDED_OR_UNAVAILABLE: 409,
-  BOOKING_NOT_CANCELLABLE: 409,
   CAPACITY_DRIFT_DETECTED: 500,
+  AUTH_NOT_CONFIGURED: 503,
+  DATABASE_NOT_CONFIGURED: 503,
   BOOKING_REFERENCE_COLLISION: 503,
 };
 
@@ -52,7 +69,7 @@ export function toErrorResponse(err: unknown, routeContext?: string): NextRespon
       {
         error: {
           code: err.code,
-          message: status >= 500 ? "Internal processing error" : err.message,
+          message: status === 500 ? "Internal processing error" : err.message,
         },
       },
       { status, headers: { "Cache-Control": "no-store" } },

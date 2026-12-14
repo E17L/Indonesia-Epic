@@ -1,0 +1,22 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { parseJsonBody, toErrorResponse } from "@/server/http/api-response";
+import { updateAdminPartnerTierForCurrentRequest } from "@/server/services/admin-tier-service";
+
+export const dynamic = "force-dynamic";
+
+export async function PATCH(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> },
+) {
+  try {
+    const { id } = await context.params;
+    const body = await parseJsonBody(request);
+    const tier = await updateAdminPartnerTierForCurrentRequest(id, body);
+    return NextResponse.json(
+      { tier },
+      { status: 200, headers: { "Cache-Control": "no-store" } },
+    );
+  } catch (err) {
+    return toErrorResponse(err, "PATCH /api/admin/tiers/[id]");
+  }
+}

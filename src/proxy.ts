@@ -1,11 +1,12 @@
 import createIntlMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "@/i18n/routing";
+import { refreshSupabaseSessionIfPresent } from "@/server/auth/supabase-proxy";
 import { resolveHostRouting } from "@/server/http/host-routing";
 
 const handleI18nRouting = createIntlMiddleware(routing);
 
-export function proxy(request: NextRequest): NextResponse {
+export async function proxy(request: NextRequest): Promise<NextResponse> {
   const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
   const { pathname } = request.nextUrl;
 
@@ -28,21 +29,21 @@ export function proxy(request: NextRequest): NextResponse {
     url.pathname = decision.pathname;
     const response = NextResponse.rewrite(url);
     response.headers.set("Cache-Control", "private, no-store, max-age=0");
-    return response;
+    return refreshSupabaseSessionIfPresent(request, response);
   }
 
   if (decision.cachePrivateNoStore) {
     const response = NextResponse.next();
     response.headers.set("Cache-Control", "private, no-store, max-age=0");
-    return response;
+    return refreshSupabaseSessionIfPresent(request, response);
   }
 
   // Server API routes are never locale-prefixed.
   if (pathname === "/api" || pathname.startsWith("/api/")) {
-    return NextResponse.next();
+    return refreshSupabaseSessionIfPresent(request, NextResponse.next());
   }
 
-  return handleI18nRouting(request);
+  return refreshSupabaseSessionIfPresent(request, handleI18nRouting(request));
 }
 
 export const config = {

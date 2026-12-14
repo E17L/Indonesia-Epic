@@ -47,6 +47,8 @@ export const appTheme = {
     statusAvailableInk: "#065f46",
     statusFullBg: "#fef2f2",
     statusFullInk: "#991b1b",
+    statusWarningBg: "#fffbeb",
+    statusWarningInk: "#92400e",
   },
 
   typography: {

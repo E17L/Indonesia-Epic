@@ -1,0 +1,146 @@
+import "server-only";
+import { eq } from "drizzle-orm";
+import { z } from "zod";
+import { assertAdmin, assertAuthenticated, assertPartnerStaff } from "@/server/auth/rbac";
+import { createSupabaseServerClient, isSupabaseAuthConfigured } from "@/server/auth/supabase-server";
+import type { AdminActor, PartnerActor, SessionUser } from "@/server/auth/types";
+import { getDb } from "@/server/db/client";
+import { users } from "@/server/db/schema";
+import type { Db } from "@/server/db/types";
+import { DomainError } from "@/server/domain/errors";
+import { logger } from "@/server/observability/logger";
+
+export const loginRequestSchema = z
+  .object({
+    email: z.string().trim().toLowerCase().pipe(z.email()).pipe(z.string().max(255)),
+    password: z.string().min(8).max(256),
+    portalScope: z.enum(["b2c", "partner", "admin"]).default("b2c"),
+  })
+  .strict();
+
+export type LoginRequest = z.infer<typeof loginRequestSchema>;
+
+/**
+ * Loads the application `users` record corresponding to `auth.users.id` (`ADR-02`).
+ * Optionally backfills `email_verified_at` when Supabase confirms email ownership.
+ */
+export async function resolveSessionUserByAuthId(
+  db: Db,
+  authUserId: string,
+  authEmailConfirmedAt?: string | null,
+): Promise<SessionUser | null> {
+  const rows = await db.select().from(users).where(eq(users.id, authUserId));
+  const row = rows[0];
+  if (!row) return null;
+
+  let emailVerifiedAt = row.emailVerifiedAt;
+  if (!emailVerifiedAt && authEmailConfirmedAt) {
+    const confirmedDate = new Date(authEmailConfirmedAt);
+    if (!Number.isNaN(confirmedDate.getTime())) {
+      const [updated] = await db
+        .update(users)
+        .set({ emailVerifiedAt: confirmedDate })
+        .where(eq(users.id, row.id))
+        .returning({ emailVerifiedAt: users.emailVerifiedAt });
+      emailVerifiedAt = updated?.emailVerifiedAt ?? confirmedDate;
+    }
+  }
+
+  return {
+    id: row.id,
+    email: row.email,
+    fullName: row.fullName,
+    role: row.role,
+    partnerAgencyId: row.partnerAgencyId,
+    isActive: row.isActive,
+    emailVerifiedAt,
+  };
+}
+
+type SessionResolver = () => Promise<SessionUser | null>;
+let testSessionResolver: SessionResolver | null = null;
+
+/** Test seam allowing route/integration tests to control the resolved session across ESM modules. */
+export function setSessionResolverForTests(resolver: SessionResolver | null): void {
+  testSessionResolver = resolver;
+}
+
+/**
+ * Resolves the currently signed-in `SessionUser` for Server Components and API Routes.
+ * Returns `null` when unauthenticated or when Supabase/DB env is not yet configured.
+ */
+export async function getCurrentSessionUser(): Promise<SessionUser | null> {
+  if (testSessionResolver) {
+    return testSessionResolver();
+  }
+  if (!isSupabaseAuthConfigured() || !process.env.DATABASE_URL) {
+    return null;
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) {
+    return null;
+  }
+
+  return resolveSessionUserByAuthId(getDb(), data.user.id, data.user.email_confirmed_at);
+}
+
+export async function requireAuthenticatedActor(): Promise<SessionUser> {
+  return assertAuthenticated(await getCurrentSessionUser());
+}
+
+export async function requireAdminActor(): Promise<AdminActor> {
+  return assertAdmin(await getCurrentSessionUser());
+}
+
+export async function requirePartnerActor(): Promise<PartnerActor> {
+  return assertPartnerStaff(await getCurrentSessionUser());
+}
+
+/**
+ * Authenticates via Supabase Auth and verifies portal scope & active status
+ * against the application `users` table before keeping the host-scoped session.
+ */
+export async function signInWithEmailPassword(rawInput: unknown): Promise<SessionUser> {
+  const input = loginRequestSchema.parse(rawInput);
+  if (!process.env.DATABASE_URL) {
+    throw new DomainError("DATABASE_NOT_CONFIGURED", "Database connection is not configured");
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: input.email,
+    password: input.password,
+  });
+
+  if (error || !data.user) {
+    logger.warn("auth.login_failed", { portalScope: input.portalScope });
+    throw new DomainError("INVALID_CREDENTIALS", "Invalid email or password");
+  }
+
+  const sessionUser = await resolveSessionUserByAuthId(
+    getDb(),
+    data.user.id,
+    data.user.email_confirmed_at,
+  );
+
+  try {
+    if (input.portalScope === "admin") {
+      return assertAdmin(sessionUser);
+    }
+    if (input.portalScope === "partner") {
+      return assertPartnerStaff(sessionUser);
+    }
+    return assertAuthenticated(sessionUser);
+  } catch (err) {
+    await supabase.auth.signOut();
+    throw err;
+  }
+}
+
+export async function signOutCurrentSession(): Promise<void> {
+  if (!isSupabaseAuthConfigured()) return;
+  const supabase = await createSupabaseServerClient();
+  await supabase.auth.signOut();
+}
