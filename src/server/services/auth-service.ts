@@ -6,7 +6,7 @@ import { createSupabaseServerClient, isSupabaseAuthConfigured } from "@/server/a
 import type { AdminActor, PartnerActor, SessionUser } from "@/server/auth/types";
 import { getDb } from "@/server/db/client";
 import { users } from "@/server/db/schema";
-import type { Db } from "@/server/db/types";
+import { pgErrorInfo, type Db } from "@/server/db/types";
 import { DomainError } from "@/server/domain/errors";
 import { logger } from "@/server/observability/logger";
 
@@ -137,6 +137,82 @@ export async function signInWithEmailPassword(rawInput: unknown): Promise<Sessio
     await supabase.auth.signOut();
     throw err;
   }
+}
+
+export const registerCustomerSchema = z
+  .object({
+    fullName: z.string().trim().min(1).max(255),
+    email: z.string().trim().toLowerCase().pipe(z.email()).pipe(z.string().max(255)),
+    phone: z
+      .string()
+      .trim()
+      .regex(/^\+?[0-9\s\-()]{6,25}$/, "Invalid phone number")
+      .optional()
+      .nullable(),
+    password: z.string().min(8).max(256),
+  })
+  .strict();
+
+export type RegisterCustomerInput = z.infer<typeof registerCustomerSchema>;
+
+/**
+ * Registers a B2C `customer` via Supabase Auth and creates the paired `users` row (`ADR-02`, `FR-05`).
+ */
+export async function registerB2cCustomer(rawInput: unknown): Promise<{
+  user: { id: string; email: string; fullName: string; emailVerified: boolean };
+  requiresEmailConfirmation: boolean;
+}> {
+  const input = registerCustomerSchema.parse(rawInput);
+  if (!process.env.DATABASE_URL) {
+    throw new DomainError("DATABASE_NOT_CONFIGURED", "Database connection is not configured");
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.auth.signUp({
+    email: input.email,
+    password: input.password,
+    options: {
+      data: { full_name: input.fullName },
+    },
+  });
+
+  if (error || !data.user) {
+    const msg = error?.message?.toLowerCase() ?? "";
+    if (msg.includes("already") || msg.includes("registered")) {
+      throw new DomainError("EMAIL_ALREADY_REGISTERED", "An account with this email already exists");
+    }
+    logger.warn("auth.register_failed", { message: error?.message });
+    throw new DomainError("VALIDATION_FAILED", "Unable to complete registration");
+  }
+
+  const verifiedAt = data.user.email_confirmed_at ? new Date(data.user.email_confirmed_at) : null;
+
+  try {
+    await getDb().insert(users).values({
+      id: data.user.id,
+      email: input.email,
+      fullName: input.fullName,
+      phone: input.phone ?? null,
+      role: "customer",
+      isActive: true,
+      emailVerifiedAt: verifiedAt && !Number.isNaN(verifiedAt.getTime()) ? verifiedAt : null,
+    });
+  } catch (err) {
+    if (pgErrorInfo(err).code === "23505") {
+      throw new DomainError("EMAIL_ALREADY_REGISTERED", "An account with this email already exists");
+    }
+    throw err;
+  }
+
+  return {
+    user: {
+      id: data.user.id,
+      email: input.email,
+      fullName: input.fullName,
+      emailVerified: Boolean(verifiedAt),
+    },
+    requiresEmailConfirmation: !data.session || !verifiedAt,
+  };
 }
 
 export async function signOutCurrentSession(): Promise<void> {

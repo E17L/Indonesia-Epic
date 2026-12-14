@@ -21,6 +21,12 @@ export async function StorefrontHeader() {
           <Link href="/blog" className="nav-link">
             {t("blog")}
           </Link>
+          <Link href="/bookings/lookup" className="nav-link">
+            {t("findBooking")}
+          </Link>
+          <Link href="/account" className="nav-link">
+            {t("account")}
+          </Link>
           <LocaleSwitcher />
         </nav>
       </div>

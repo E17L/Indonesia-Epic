@@ -239,6 +239,7 @@ export async function processDokuWebhook(
         totalAmount: booking.totalAmount,
         currency: booking.currency,
         contactName: booking.contactName,
+        includeGuestMagicLink: booking.bookingChannel === "b2c_guest",
       };
 
       if (booking.status === "pending_payment" || booking.status === "partially_paid") {

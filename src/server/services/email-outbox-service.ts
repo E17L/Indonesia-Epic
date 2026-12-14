@@ -5,6 +5,7 @@ import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type AppLocale } from "@/i18n/routin
 import { serverEnv } from "@/server/config/env";
 import { getDb } from "@/server/db/client";
 import {
+  bookingAccessTokens,
   bookings,
   bookingStatusHistory,
   emailOutbox,
@@ -19,6 +20,11 @@ import {
   type EmailTemplateName,
 } from "@/server/email/resend-client";
 import { logger } from "@/server/observability/logger";
+import {
+  buildGuestMagicLinkUrl,
+  computeMagicLinkExpiry,
+  generateMagicLinkToken,
+} from "@/server/security/magic-link";
 
 const MAX_OUTBOX_ATTEMPTS = 5;
 
@@ -82,13 +88,40 @@ export async function processPendingEmailOutbox(
   let sent = 0;
   let failed = 0;
 
+  const env = serverEnv();
+  const defaultOrigin = env.PUBLIC_SITE_ORIGIN ?? `http://${env.APP_PUBLIC_HOST}`;
+
   for (const row of dueRows) {
     const locale = toAppLocale(row.locale);
     const templateName = row.templateName as EmailTemplateName;
     const payload = row.payload as BookingEmailPayload;
 
     try {
-      const rendered = renderBookingEmailTemplate(templateName, locale, payload);
+      let magicLinkUrl: string | undefined;
+      if (
+        row.bookingId &&
+        (templateName === "guest_magic_link" || payload.includeGuestMagicLink)
+      ) {
+        const { rawToken, tokenHash } = generateMagicLinkToken();
+        const expiresAt = computeMagicLinkExpiry(
+          payload.departureDate,
+          env.MAGIC_LINK_TTL_DAYS_AFTER_DEPARTURE,
+        );
+        await db.insert(bookingAccessTokens).values({
+          bookingId: row.bookingId,
+          tokenHash,
+          expiresAt,
+        });
+        magicLinkUrl = buildGuestMagicLinkUrl(
+          payload.publicOrigin ?? defaultOrigin,
+          locale,
+          rawToken,
+        );
+      }
+
+      const rendered = renderBookingEmailTemplate(templateName, locale, payload, {
+        magicLinkUrl,
+      });
       const { providerMessageId } = await sendTransactionalEmail({
         to: row.recipientEmail,
         subject: rendered.subject,

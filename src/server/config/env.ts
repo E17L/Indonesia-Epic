@@ -44,6 +44,8 @@ const serverEnvSchema = z.object({
   RESEND_WEBHOOK_SECRET: optionalNonEmpty(16),
   MAX_PENDING_BOOKINGS_PER_EMAIL: int(3),
   CHECKOUT_RATE_LIMIT_PER_MINUTE: int(10),
+  LOOKUP_RATE_LIMIT_PER_MINUTE: int(5),
+  PUBLIC_SITE_ORIGIN: optionalUrl,
   APP_PUBLIC_HOST: z.string().default("localhost:3000"),
   APP_PARTNER_HOST: z.string().default("partner.localhost:3000"),
   APP_ADMIN_HOST: z.string().default("admin.localhost:3000"),

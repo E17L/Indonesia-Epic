@@ -5,7 +5,10 @@ import { formatCurrency, formatShortDate } from "@/lib/formatters";
 import { serverEnv } from "@/server/config/env";
 import { logger } from "@/server/observability/logger";
 
-export type EmailTemplateName = "booking_confirmation" | "late_payment_refund_pending";
+export type EmailTemplateName =
+  | "booking_confirmation"
+  | "late_payment_refund_pending"
+  | "guest_magic_link";
 
 export interface BookingEmailPayload {
   bookingReference: string;
@@ -17,6 +20,9 @@ export interface BookingEmailPayload {
   totalAmount: number;
   currency: string;
   contactName: string;
+  /** When true, outbox mints a fresh SHA-256-hashed token at send time (raw token is never stored in DB). */
+  includeGuestMagicLink?: boolean;
+  publicOrigin?: string;
 }
 
 export interface OutboundEmailMessage {
@@ -50,6 +56,7 @@ export function renderBookingEmailTemplate(
   templateName: EmailTemplateName,
   locale: AppLocale,
   payload: BookingEmailPayload,
+  runtimeContext?: { magicLinkUrl?: string },
 ): { subject: string; html: string; text: string } {
   const formattedTotal = formatCurrency(payload.totalAmount, payload.currency, locale);
   const dep = formatShortDate(payload.departureDate, locale);
@@ -57,6 +64,21 @@ export function renderBookingEmailTemplate(
   const safeName = escapeHtml(payload.contactName);
   const safeTitle = escapeHtml(payload.packageTitle);
   const safeRef = escapeHtml(payload.bookingReference);
+  const magicLinkUrl = runtimeContext?.magicLinkUrl;
+  const safeMagicUrl = magicLinkUrl ? escapeHtml(magicLinkUrl) : null;
+
+  if (templateName === "guest_magic_link") {
+    if (locale === "id") {
+      const subject = `Tautan Akses Pemesanan ${payload.bookingReference} — ${payload.packageTitle}`;
+      const text = `Halo ${payload.contactName},\n\nGunakan tautan aman berikut untuk melihat detail pemesanan, status pembayaran, dan melengkapi data peserta tur Anda (${payload.bookingReference}):\n${magicLinkUrl ?? ""}`;
+      const html = `<p>Halo <strong>${safeName}</strong>,</p><p>Gunakan tautan aman berikut untuk membuka rincian pemesanan <strong>${safeTitle}</strong> (<code>${safeRef}</code>) dan melengkapi data identitas peserta:</p>${safeMagicUrl ? `<p><a href="${safeMagicUrl}">Buka Detail Pemesanan</a></p>` : ""}`;
+      return { subject, html, text };
+    }
+    const subject = `Your Booking Access Link (${payload.bookingReference}) — ${payload.packageTitle}`;
+    const text = `Hello ${payload.contactName},\n\nUse this secure link to view your reservation details, itinerary, and participant manifest (${payload.bookingReference}):\n${magicLinkUrl ?? ""}`;
+    const html = `<p>Hello <strong>${safeName}</strong>,</p><p>Use the secure link below to view your reservation for <strong>${safeTitle}</strong> (<code>${safeRef}</code>) and complete traveler details:</p>${safeMagicUrl ? `<p><a href="${safeMagicUrl}">View Reservation Details</a></p>` : ""}`;
+    return { subject, html, text };
+  }
 
   if (templateName === "late_payment_refund_pending") {
     if (locale === "id") {
@@ -82,8 +104,9 @@ export function renderBookingEmailTemplate(
       `Tanggal: ${dep} - ${ret}`,
       `Peserta: ${payload.adultCount} Dewasa, ${payload.childCount} Anak`,
       `Total Dibayar: ${formattedTotal}`,
+      ...(magicLinkUrl ? [``, `Lihat & kelola pemesanan Anda: ${magicLinkUrl}`] : []),
     ].join("\n");
-    const html = `<p>Halo <strong>${safeName}</strong>,</p><p>Pembayaran Anda telah terverifikasi dan pemesanan Anda telah dikonfirmasi.</p><ul><li><strong>Kode Booking:</strong> <code>${safeRef}</code></li><li><strong>Paket Wisata:</strong> ${safeTitle}</li><li><strong>Tanggal:</strong> ${escapeHtml(dep)} – ${escapeHtml(ret)}</li><li><strong>Peserta:</strong> ${payload.adultCount} Dewasa, ${payload.childCount} Anak</li><li><strong>Total Dibayar:</strong> ${escapeHtml(formattedTotal)}</li></ul>`;
+    const html = `<p>Halo <strong>${safeName}</strong>,</p><p>Pembayaran Anda telah terverifikasi dan pemesanan Anda telah dikonfirmasi.</p><ul><li><strong>Kode Booking:</strong> <code>${safeRef}</code></li><li><strong>Paket Wisata:</strong> ${safeTitle}</li><li><strong>Tanggal:</strong> ${escapeHtml(dep)} – ${escapeHtml(ret)}</li><li><strong>Peserta:</strong> ${payload.adultCount} Dewasa, ${payload.childCount} Anak</li><li><strong>Total Dibayar:</strong> ${escapeHtml(formattedTotal)}</li></ul>${safeMagicUrl ? `<p><a href="${safeMagicUrl}">Lihat Detail &amp; E-Voucher Pemesanan</a></p>` : ""}`;
     return { subject, html, text };
   }
 
@@ -97,8 +120,9 @@ export function renderBookingEmailTemplate(
     `Dates: ${dep} - ${ret}`,
     `Travelers: ${payload.adultCount} Adult(s), ${payload.childCount} Child(ren)`,
     `Total Paid: ${formattedTotal}`,
+    ...(magicLinkUrl ? [``, `View & manage your reservation: ${magicLinkUrl}`] : []),
   ].join("\n");
-  const html = `<p>Hello <strong>${safeName}</strong>,</p><p>Your payment has been verified and your reservation is confirmed.</p><ul><li><strong>Booking Reference:</strong> <code>${safeRef}</code></li><li><strong>Tour Package:</strong> ${safeTitle}</li><li><strong>Dates:</strong> ${escapeHtml(dep)} – ${escapeHtml(ret)}</li><li><strong>Travelers:</strong> ${payload.adultCount} Adult(s), ${payload.childCount} Child(ren)</li><li><strong>Total Paid:</strong> ${escapeHtml(formattedTotal)}</li></ul>`;
+  const html = `<p>Hello <strong>${safeName}</strong>,</p><p>Your payment has been verified and your reservation is confirmed.</p><ul><li><strong>Booking Reference:</strong> <code>${safeRef}</code></li><li><strong>Tour Package:</strong> ${safeTitle}</li><li><strong>Dates:</strong> ${escapeHtml(dep)} – ${escapeHtml(ret)}</li><li><strong>Travelers:</strong> ${payload.adultCount} Adult(s), ${payload.childCount} Child(ren)</li><li><strong>Total Paid:</strong> ${escapeHtml(formattedTotal)}</li></ul>${safeMagicUrl ? `<p><a href="${safeMagicUrl}">View Reservation &amp; E-Voucher</a></p>` : ""}`;
   return { subject, html, text };
 }
 
