@@ -30,6 +30,7 @@ const serverEnvSchema = z.object({
   WORDPRESS_ISR_REVALIDATE_SECONDS: int(3600),
   REVALIDATE_HMAC_SECRET: optionalNonEmpty(16),
   REVALIDATE_MAX_SKEW_SECONDS: int(300),
+  CRON_SECRET: optionalNonEmpty(16),
   NEXT_PUBLIC_SUPABASE_URL: optionalUrl,
   NEXT_PUBLIC_SUPABASE_ANON_KEY: optionalNonEmpty(10),
   SUPABASE_SERVICE_ROLE_KEY: optionalNonEmpty(10),

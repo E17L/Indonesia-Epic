@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useAdminSchedules } from "@/hooks/useAdminSchedules";
 import { formatCurrency, formatCutoffWib, formatShortDate } from "@/lib/formatters";
@@ -287,14 +288,22 @@ export function AdminScheduleManager({
                       </span>
                     </td>
                     <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        disabled={pending}
-                        onClick={() => handleToggleStatus(s)}
-                      >
-                        {s.status === "active" ? "Deactivate" : "Activate"}
-                      </button>
+                      <div className="inline-controls">
+                        <Link
+                          href={`/admin/schedules/${s.id}/manifest`}
+                          className="btn btn-primary btn-sm"
+                        >
+                          Manifest &amp; CSV
+                        </Link>
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          disabled={pending}
+                          onClick={() => handleToggleStatus(s)}
+                        >
+                          {s.status === "active" ? "Deactivate" : "Activate"}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
