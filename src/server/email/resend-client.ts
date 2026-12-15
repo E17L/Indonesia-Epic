@@ -8,7 +8,11 @@ import { logger } from "@/server/observability/logger";
 export type EmailTemplateName =
   | "booking_confirmation"
   | "late_payment_refund_pending"
-  | "guest_magic_link";
+  | "guest_magic_link"
+  | "partner_application_received"
+  | "partner_status_updated"
+  | "partner_staff_invitation"
+  | "partner_bank_transfer_instructions";
 
 export interface BookingEmailPayload {
   bookingReference: string;
@@ -23,7 +27,23 @@ export interface BookingEmailPayload {
   /** When true, outbox mints a fresh SHA-256-hashed token at send time (raw token is never stored in DB). */
   includeGuestMagicLink?: boolean;
   publicOrigin?: string;
+  paymentInvoiceNumber?: string;
+  expiresAt?: string;
 }
+
+export interface PartnerLifecycleEmailPayload {
+  companyName: string;
+  agencyCode: string;
+  status?: "approved" | "rejected" | "suspended";
+  tierName?: string;
+  reason?: string | null;
+  invitationId?: string;
+  inviterName?: string;
+  invitedRole?: "agency_admin" | "agency_agent";
+  partnerOrigin?: string;
+}
+
+export type OutboxEmailPayload = BookingEmailPayload | PartnerLifecycleEmailPayload;
 
 export interface OutboundEmailMessage {
   to: string;
@@ -52,6 +72,44 @@ function escapeHtml(raw: string): string {
 /**
  * Renders localized (`en` / `id`) transactional emails from strictly safe DTO fields.
  */
+export function renderPartnerEmailTemplate(
+  templateName:
+    | "partner_application_received"
+    | "partner_status_updated"
+    | "partner_staff_invitation",
+  payload: PartnerLifecycleEmailPayload,
+  runtimeContext?: { invitationUrl?: string },
+): { subject: string; html: string; text: string } {
+  const safeCompany = escapeHtml(payload.companyName);
+  const safeCode = escapeHtml(payload.agencyCode);
+
+  if (templateName === "partner_application_received") {
+    const subject = `B2B Partner Application Received (${payload.agencyCode}) — ${payload.companyName}`;
+    const text = `Hello ${payload.companyName},\n\nWe have received your B2B Partner Hub application (Reference: ${payload.agencyCode}). Our operations team will review your registration and email you once approved.`;
+    const html = `<p>Hello <strong>${safeCompany}</strong>,</p><p>We have received your B2B Partner Hub application (Code: <code>${safeCode}</code>). Our operations team will review your registration and notify you once approved.</p>`;
+    return { subject, html, text };
+  }
+
+  if (templateName === "partner_staff_invitation") {
+    const inviter = escapeHtml(payload.inviterName ?? "Agency Administrator");
+    const roleLabel = payload.invitedRole === "agency_admin" ? "Agency Admin" : "Booking Agent";
+    const inviteUrl = runtimeContext?.invitationUrl ?? "";
+    const safeUrl = escapeHtml(inviteUrl);
+    const subject = `Invitation to Join ${payload.companyName} on Indonesia Epic Partner Hub`;
+    const text = `${payload.inviterName ?? "Your administrator"} invited you to join ${payload.companyName} as ${roleLabel}.\nAccept invitation: ${inviteUrl}`;
+    const html = `<p><strong>${inviter}</strong> invited you to join <strong>${safeCompany}</strong> as <strong>${escapeHtml(roleLabel)}</strong> on the Indonesia Epic B2B Partner Hub.</p>${safeUrl ? `<p><a href="${safeUrl}">Accept Partner Invitation</a></p>` : ""}`;
+    return { subject, html, text };
+  }
+
+  const statusLabel = (payload.status ?? "approved").toUpperCase();
+  const tierPart = payload.tierName ? ` (Assigned Tier: ${payload.tierName})` : "";
+  const reasonPart = payload.reason ? `\nNote: ${payload.reason}` : "";
+  const subject = `B2B Partner Account ${statusLabel} (${payload.agencyCode}) — ${payload.companyName}`;
+  const text = `Hello ${payload.companyName},\n\nYour B2B Partner Agency status is now ${statusLabel}${tierPart}.${reasonPart}`;
+  const html = `<p>Hello <strong>${safeCompany}</strong>,</p><p>Your B2B Partner Agency status is now <strong>${escapeHtml(statusLabel)}</strong>${payload.tierName ? ` (Assigned Tier: <strong>${escapeHtml(payload.tierName)}</strong>)` : ""}.</p>${payload.reason ? `<p>Note: ${escapeHtml(payload.reason)}</p>` : ""}`;
+  return { subject, html, text };
+}
+
 export function renderBookingEmailTemplate(
   templateName: EmailTemplateName,
   locale: AppLocale,
@@ -66,6 +124,23 @@ export function renderBookingEmailTemplate(
   const safeRef = escapeHtml(payload.bookingReference);
   const magicLinkUrl = runtimeContext?.magicLinkUrl;
   const safeMagicUrl = magicLinkUrl ? escapeHtml(magicLinkUrl) : null;
+
+  if (templateName === "partner_bank_transfer_instructions") {
+    const inv = escapeHtml(payload.paymentInvoiceNumber ?? payload.bookingReference);
+    const subject = `[B2B Manual Bank Transfer] ${payload.bookingReference} — ${payload.packageTitle}`;
+    const text = [
+      `B2B Partner Reservation Created (24-Hour Seat Hold)`,
+      `Booking Reference: ${payload.bookingReference}`,
+      `Settlement Reference: ${payload.paymentInvoiceNumber ?? payload.bookingReference}`,
+      `Tour Package: ${payload.packageTitle} (${dep} - ${ret})`,
+      `Travelers: ${payload.adultCount} Adult(s), ${payload.childCount} Child(ren)`,
+      `Net Payable Amount: ${formattedTotal}`,
+      ``,
+      `Transfer the exact net payable amount quoting reference ${payload.paymentInvoiceNumber ?? payload.bookingReference}. Our finance team will verify and confirm the booking.`,
+    ].join("\n");
+    const html = `<p><strong>B2B Partner Reservation Created (24-Hour Seat Hold)</strong></p><ul><li><strong>Booking Reference:</strong> <code>${safeRef}</code></li><li><strong>Settlement Reference:</strong> <code>${inv}</code></li><li><strong>Tour Package:</strong> ${safeTitle} (${escapeHtml(dep)} – ${escapeHtml(ret)})</li><li><strong>Travelers:</strong> ${payload.adultCount} Adult(s), ${payload.childCount} Child(ren)</li><li><strong>Net Payable Amount:</strong> ${escapeHtml(formattedTotal)}</li></ul><p>Please transfer the exact net payable amount quoting <code>${inv}</code>. Operations &amp; Finance will confirm your booking upon receipt.</p>`;
+    return { subject, html, text };
+  }
 
   if (templateName === "guest_magic_link") {
     if (locale === "id") {

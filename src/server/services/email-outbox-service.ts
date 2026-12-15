@@ -5,6 +5,7 @@ import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type AppLocale } from "@/i18n/routin
 import { serverEnv } from "@/server/config/env";
 import { getDb } from "@/server/db/client";
 import {
+  agencyInvitations,
   bookingAccessTokens,
   bookings,
   bookingStatusHistory,
@@ -14,10 +15,13 @@ import {
 import type { Db, DbOrTx } from "@/server/db/types";
 import {
   renderBookingEmailTemplate,
+  renderPartnerEmailTemplate,
   sendTransactionalEmail,
   verifyResendWebhookSignature,
   type BookingEmailPayload,
   type EmailTemplateName,
+  type OutboxEmailPayload,
+  type PartnerLifecycleEmailPayload,
 } from "@/server/email/resend-client";
 import { logger } from "@/server/observability/logger";
 import {
@@ -34,6 +38,35 @@ function toAppLocale(raw: string): AppLocale {
     : DEFAULT_LOCALE;
 }
 
+export async function enqueueTransactionalEmail(
+  tx: DbOrTx,
+  input: {
+    bookingId: string | null;
+    partnerAgencyId: string | null;
+    recipientEmail: string;
+    templateName: EmailTemplateName;
+    locale?: AppLocale;
+    payload: OutboxEmailPayload;
+  },
+): Promise<string> {
+  const [inserted] = await tx
+    .insert(emailOutbox)
+    .values({
+      bookingId: input.bookingId,
+      partnerAgencyId: input.partnerAgencyId,
+      recipientEmail: input.recipientEmail,
+      templateName: input.templateName,
+      locale: input.locale ?? DEFAULT_LOCALE,
+      payload: input.payload,
+      status: "pending",
+      attempts: 0,
+    })
+    .returning({ id: emailOutbox.id });
+
+  if (!inserted) throw new Error("Failed to enqueue email outbox record");
+  return inserted.id;
+}
+
 export async function enqueueBookingEmail(
   tx: DbOrTx,
   input: {
@@ -45,22 +78,7 @@ export async function enqueueBookingEmail(
     payload: BookingEmailPayload;
   },
 ): Promise<string> {
-  const [inserted] = await tx
-    .insert(emailOutbox)
-    .values({
-      bookingId: input.bookingId,
-      partnerAgencyId: input.partnerAgencyId,
-      recipientEmail: input.recipientEmail,
-      templateName: input.templateName,
-      locale: input.locale,
-      payload: input.payload,
-      status: "pending",
-      attempts: 0,
-    })
-    .returning({ id: emailOutbox.id });
-
-  if (!inserted) throw new Error("Failed to enqueue email outbox record");
-  return inserted.id;
+  return enqueueTransactionalEmail(tx, input);
 }
 
 /**
@@ -90,38 +108,63 @@ export async function processPendingEmailOutbox(
 
   const env = serverEnv();
   const defaultOrigin = env.PUBLIC_SITE_ORIGIN ?? `http://${env.APP_PUBLIC_HOST}`;
+  const defaultPartnerOrigin = `http://${env.APP_PARTNER_HOST}`;
 
   for (const row of dueRows) {
     const locale = toAppLocale(row.locale);
     const templateName = row.templateName as EmailTemplateName;
-    const payload = row.payload as BookingEmailPayload;
 
     try {
-      let magicLinkUrl: string | undefined;
-      if (
-        row.bookingId &&
-        (templateName === "guest_magic_link" || payload.includeGuestMagicLink)
-      ) {
-        const { rawToken, tokenHash } = generateMagicLinkToken();
-        const expiresAt = computeMagicLinkExpiry(
-          payload.departureDate,
-          env.MAGIC_LINK_TTL_DAYS_AFTER_DEPARTURE,
-        );
-        await db.insert(bookingAccessTokens).values({
-          bookingId: row.bookingId,
-          tokenHash,
-          expiresAt,
-        });
-        magicLinkUrl = buildGuestMagicLinkUrl(
-          payload.publicOrigin ?? defaultOrigin,
-          locale,
-          rawToken,
-        );
-      }
+      let rendered: { subject: string; html: string; text: string };
 
-      const rendered = renderBookingEmailTemplate(templateName, locale, payload, {
-        magicLinkUrl,
-      });
+      if (
+        templateName === "partner_application_received" ||
+        templateName === "partner_status_updated" ||
+        templateName === "partner_staff_invitation"
+      ) {
+        const partnerPayload = row.payload as PartnerLifecycleEmailPayload;
+        let invitationUrl: string | undefined;
+
+        if (templateName === "partner_staff_invitation" && partnerPayload.invitationId) {
+          // Mint raw invite token at dispatch time only; store strictly SHA-256 hash in DB.
+          const { rawToken, tokenHash } = generateMagicLinkToken();
+          await db
+            .update(agencyInvitations)
+            .set({ tokenHash })
+            .where(eq(agencyInvitations.id, partnerPayload.invitationId));
+          const origin = (partnerPayload.partnerOrigin ?? defaultPartnerOrigin).replace(/\/$/, "");
+          invitationUrl = `${origin}/partner/accept-invite/${encodeURIComponent(rawToken)}`;
+        }
+
+        rendered = renderPartnerEmailTemplate(templateName, partnerPayload, { invitationUrl });
+      } else {
+        const payload = row.payload as BookingEmailPayload;
+        let magicLinkUrl: string | undefined;
+        if (
+          row.bookingId &&
+          (templateName === "guest_magic_link" || payload.includeGuestMagicLink)
+        ) {
+          const { rawToken, tokenHash } = generateMagicLinkToken();
+          const expiresAt = computeMagicLinkExpiry(
+            payload.departureDate,
+            env.MAGIC_LINK_TTL_DAYS_AFTER_DEPARTURE,
+          );
+          await db.insert(bookingAccessTokens).values({
+            bookingId: row.bookingId,
+            tokenHash,
+            expiresAt,
+          });
+          magicLinkUrl = buildGuestMagicLinkUrl(
+            payload.publicOrigin ?? defaultOrigin,
+            locale,
+            rawToken,
+          );
+        }
+
+        rendered = renderBookingEmailTemplate(templateName, locale, payload, {
+          magicLinkUrl,
+        });
+      }
       const { providerMessageId } = await sendTransactionalEmail({
         to: row.recipientEmail,
         subject: rendered.subject,

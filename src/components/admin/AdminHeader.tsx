@@ -22,6 +22,12 @@ export function AdminHeader({ fullName, role }: { fullName: string; role: string
           <Link href="/admin/tiers" className="nav-link">
             Partner Tiers
           </Link>
+          <Link href="/admin/partners" className="nav-link">
+            Partner Agencies
+          </Link>
+          <Link href="/admin/payments" className="nav-link">
+            Payments &amp; Transfers
+          </Link>
           <span className="badge badge-brand">
             {fullName} ({role})
           </span>

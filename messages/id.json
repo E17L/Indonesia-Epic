@@ -133,7 +133,10 @@
     "childTag": "Anak",
     "nameField": "Nama Lengkap",
     "idField": "No. KTP / Paspor",
-    "notesField": "Catatan Khusus"
+    "notesField": "Catatan Khusus",
+    "documentsTitle": "Dokumen Resmi (PDF)",
+    "downloadInvoiceBtn": "Unduh Invoice (PDF)",
+    "downloadReceiptBtn": "Unduh Bukti Pembayaran (PDF)"
   },
   "account": {
     "authTitle": "Akun Wisatawan",

@@ -1,11 +1,12 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { assertAdmin, assertAuthenticated, assertPartnerStaff } from "@/server/auth/rbac";
 import { createSupabaseServerClient, isSupabaseAuthConfigured } from "@/server/auth/supabase-server";
 import type { AdminActor, PartnerActor, SessionUser } from "@/server/auth/types";
 import { getDb } from "@/server/db/client";
-import { users } from "@/server/db/schema";
+import { partnerAgencies, users } from "@/server/db/schema";
 import { pgErrorInfo, type Db } from "@/server/db/types";
 import { DomainError } from "@/server/domain/errors";
 import { logger } from "@/server/observability/logger";
@@ -98,6 +99,60 @@ export async function requirePartnerActor(): Promise<PartnerActor> {
   return assertPartnerStaff(await getCurrentSessionUser());
 }
 
+export type AuthIdentityCreator = (input: {
+  email: string;
+  password: string;
+  fullName: string;
+}) => Promise<{ authUserId: string; emailConfirmedAt: string | null }>;
+
+let customIdentityCreatorForTests: AuthIdentityCreator | null = null;
+
+export function setAuthIdentityCreatorForTests(creator: AuthIdentityCreator | null): void {
+  customIdentityCreatorForTests = creator;
+}
+
+/**
+ * Creates a Supabase Auth identity (`auth.users.id`) for onboarding/invitations (`ADR-02`).
+ * Supports deterministic test injection and non-production local fallback when Supabase env is unset.
+ */
+export async function createAuthIdentity(input: {
+  email: string;
+  password: string;
+  fullName: string;
+}): Promise<{ authUserId: string; emailConfirmedAt: string | null }> {
+  if (customIdentityCreatorForTests) {
+    return customIdentityCreatorForTests(input);
+  }
+
+  if (!isSupabaseAuthConfigured()) {
+    if (process.env.NODE_ENV !== "production") {
+      return { authUserId: randomUUID(), emailConfirmedAt: new Date().toISOString() };
+    }
+    throw new DomainError("AUTH_NOT_CONFIGURED", "Supabase Auth is not configured");
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.auth.signUp({
+    email: input.email,
+    password: input.password,
+    options: { data: { full_name: input.fullName } },
+  });
+
+  if (error || !data.user) {
+    const msg = error?.message?.toLowerCase() ?? "";
+    if (msg.includes("already") || msg.includes("registered")) {
+      throw new DomainError("EMAIL_ALREADY_REGISTERED", "An account with this email already exists");
+    }
+    logger.warn("auth.identity_create_failed", { message: error?.message });
+    throw new DomainError("VALIDATION_FAILED", "Unable to create authentication identity");
+  }
+
+  return {
+    authUserId: data.user.id,
+    emailConfirmedAt: data.user.email_confirmed_at ?? null,
+  };
+}
+
 /**
  * Authenticates via Supabase Auth and verifies portal scope & active status
  * against the application `users` table before keeping the host-scoped session.
@@ -130,7 +185,18 @@ export async function signInWithEmailPassword(rawInput: unknown): Promise<Sessio
       return assertAdmin(sessionUser);
     }
     if (input.portalScope === "partner") {
-      return assertPartnerStaff(sessionUser);
+      const partnerUser = assertPartnerStaff(sessionUser);
+      const [agency] = await getDb()
+        .select({ status: partnerAgencies.status })
+        .from(partnerAgencies)
+        .where(eq(partnerAgencies.id, partnerUser.partnerAgencyId));
+      if (!agency || agency.status === "pending_approval" || agency.status === "rejected") {
+        throw new DomainError(
+          "AGENCY_NOT_APPROVED",
+          "Partner agency account is pending approval or inactive",
+        );
+      }
+      return partnerUser;
     }
     return assertAuthenticated(sessionUser);
   } catch (err) {

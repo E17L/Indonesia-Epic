@@ -133,7 +133,10 @@
     "childTag": "Child",
     "nameField": "Full Name",
     "idField": "KTP / Passport No.",
-    "notesField": "Special Requests"
+    "notesField": "Special Requests",
+    "documentsTitle": "Official PDF Documents",
+    "downloadInvoiceBtn": "Download Invoice (PDF)",
+    "downloadReceiptBtn": "Download Receipt (PDF)"
   },
   "account": {
     "authTitle": "Traveler Account",

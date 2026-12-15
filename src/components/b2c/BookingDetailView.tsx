@@ -171,6 +171,24 @@ export function BookingDetailView({
             {editor.retryingPayment ? t("resumingPayment") : t("resumePaymentBtn")}
           </button>
         ) : null}
+
+        <div className="schedule-card form-stack">
+          <strong>{t("documentsTitle")}</strong>
+          <a
+            href={`/api/bookings/${encodeURIComponent(booking.id)}/documents/invoice${accessToken ? `?token=${encodeURIComponent(accessToken)}` : ""}`}
+            className="btn btn-secondary btn-sm"
+          >
+            {t("downloadInvoiceBtn")} ({booking.invoiceDocumentNumber})
+          </a>
+          {booking.hasPaidPayment && booking.receiptDocumentNumber ? (
+            <a
+              href={`/api/bookings/${encodeURIComponent(booking.id)}/documents/receipt${accessToken ? `?token=${encodeURIComponent(accessToken)}` : ""}`}
+              className="btn btn-primary btn-sm"
+            >
+              {t("downloadReceiptBtn")} ({booking.receiptDocumentNumber})
+            </a>
+          ) : null}
+        </div>
       </aside>
     </div>
   );

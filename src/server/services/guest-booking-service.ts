@@ -19,6 +19,10 @@ import type { Db } from "@/server/db/types";
 import { BOOKING_REFERENCE_PATTERN } from "@/server/domain/booking-reference";
 import { DomainError } from "@/server/domain/errors";
 import {
+  formatCommercialInvoiceNumber,
+  formatPaymentReceiptNumber,
+} from "@/server/pdf/document-dtos";
+import {
   hashMagicLinkToken,
   isPlausibleMagicLinkToken,
 } from "@/server/security/magic-link";
@@ -66,6 +70,9 @@ export interface CustomerBookingDetailDto {
   canEditParticipants: boolean;
   canRetryPayment: boolean;
   latestPaymentStatus: string | null;
+  hasPaidPayment: boolean;
+  invoiceDocumentNumber: string;
+  receiptDocumentNumber: string | null;
   participants: CustomerParticipantDto[];
 }
 
@@ -121,13 +128,18 @@ export async function assembleCustomerBookingDetail(
       .where(eq(bookingParticipants.bookingId, bookingRow.id))
       .orderBy(asc(bookingParticipants.createdAt)),
     db
-      .select({ status: payments.status })
+      .select({
+        id: payments.id,
+        status: payments.status,
+        paidAt: payments.paidAt,
+        updatedAt: payments.updatedAt,
+      })
       .from(payments)
       .where(eq(payments.bookingId, bookingRow.id))
-      .orderBy(desc(payments.createdAt))
-      .limit(1),
+      .orderBy(desc(payments.createdAt)),
   ]);
 
+  const paidPayment = paymentRows.find((p) => p.status === "paid") ?? null;
   const nowMs = Date.now();
   const isActiveHoldingStatus = (CAPACITY_HOLDING_STATUSES as readonly string[]).includes(
     bookingRow.status,
@@ -162,7 +174,20 @@ export async function assembleCustomerBookingDetail(
     createdAt: bookingRow.createdAt.toISOString(),
     canEditParticipants,
     canRetryPayment,
-    latestPaymentStatus: paymentRows[0]?.status ?? null,
+    latestPaymentStatus: (paidPayment ?? paymentRows[0])?.status ?? null,
+    hasPaidPayment: Boolean(paidPayment),
+    invoiceDocumentNumber: formatCommercialInvoiceNumber(
+      bookingRow.bookingReference,
+      bookingRow.id,
+      bookingRow.createdAt,
+    ),
+    receiptDocumentNumber: paidPayment
+      ? formatPaymentReceiptNumber(
+          bookingRow.bookingReference,
+          paidPayment.id,
+          paidPayment.paidAt ?? paidPayment.updatedAt,
+        )
+      : null,
     participants: participantRows.map((p) => ({
       id: p.id,
       fullName: p.fullName,

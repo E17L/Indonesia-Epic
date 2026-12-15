@@ -20,17 +20,24 @@ const STATUS_BY_DOMAIN_CODE: Record<DomainErrorCode, number> = {
   EMAIL_NOT_VERIFIED: 403,
   CAPTCHA_FAILED: 403,
   AGENCY_NOT_APPROVED: 403,
+  AGENCY_SUSPENDED: 403,
   SCHEDULE_NOT_FOUND: 404,
   TIER_NOT_FOUND: 404,
+  AGENCY_NOT_FOUND: 404,
+  USER_NOT_FOUND: 404,
+  INVITATION_NOT_FOUND: 404,
+  INVALID_OR_EXPIRED_INVITATION: 404,
   BOOKING_NOT_FOUND: 404,
   PAYMENT_NOT_FOUND: 404,
   INVALID_OR_EXPIRED_MAGIC_LINK: 404,
   CAPACITY_EXCEEDED_OR_UNAVAILABLE: 409,
   CAPACITY_BELOW_RESERVED: 409,
   DUPLICATE_TIER_NAME: 409,
+  DUPLICATE_INVITATION: 409,
   EMAIL_ALREADY_REGISTERED: 409,
   BOOKING_NOT_CANCELLABLE: 409,
   BOOKING_NOT_PAYABLE: 409,
+  RECEIPT_NOT_AVAILABLE: 409,
   BOOKING_CUTOFF_PASSED: 409,
   BOOKING_NOT_EDITABLE: 409,
   PACKAGE_NOT_PUBLISHED: 422,
@@ -95,4 +102,21 @@ export function toErrorResponse(err: unknown, routeContext?: string): NextRespon
     { error: { code: "INTERNAL_ERROR", message: "An unexpected error occurred" } },
     { status: 500, headers: { "Cache-Control": "no-store" } },
   );
+}
+
+export function toPdfResponse(input: {
+  filename: string;
+  pdfBuffer: Buffer;
+  disposition?: "attachment" | "inline";
+}): NextResponse {
+  const safeFilename = input.filename.replace(/[^A-Za-z0-9._-]/g, "_");
+  const mode = input.disposition === "inline" ? "inline" : "attachment";
+  return new NextResponse(new Uint8Array(input.pdfBuffer), {
+    status: 200,
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `${mode}; filename="${safeFilename}"`,
+      "Cache-Control": "private, no-store",
+    },
+  });
 }
