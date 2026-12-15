@@ -27,8 +27,11 @@ export default async function ProtectedAdminLayout({ children }: { children: Rea
 
   return (
     <div className="portal-shell">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <AdminHeader fullName={user.fullName} role={user.role} />
-      <main className="portal-main">
+      <main id="main-content" className="portal-main">
         <div className="container">{children}</div>
       </main>
     </div>

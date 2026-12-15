@@ -32,13 +32,15 @@ export type WebhookVerificationResult =
  */
 export function verifyRevalidateWebhook(input: {
   secret: string;
+  previousSecret?: string | null;
   rawBody: string;
   signatureHeader: string | null;
   timestampHeader: string | null;
   maxSkewSeconds: number;
   nowMs?: number;
 }): WebhookVerificationResult {
-  const { secret, rawBody, signatureHeader, timestampHeader, maxSkewSeconds } = input;
+  const { secret, previousSecret, rawBody, signatureHeader, timestampHeader, maxSkewSeconds } =
+    input;
   if (!signatureHeader || !timestampHeader) {
     return { ok: false, reason: "MISSING_HEADERS" };
   }
@@ -57,10 +59,17 @@ export function verifyRevalidateWebhook(input: {
     return { ok: false, reason: "INVALID_SIGNATURE" };
   }
 
-  const expectedHex = createHmac("sha256", secret).update(`${timestampSeconds}.${rawBody}`).digest("hex");
-  const a = Buffer.from(providedHex.toLowerCase(), "hex");
-  const b = Buffer.from(expectedHex, "hex");
-  if (a.length !== b.length || !timingSafeEqual(a, b)) {
+  const candidateSecrets = [secret, ...(previousSecret ? [previousSecret] : [])];
+  const providedBuf = Buffer.from(providedHex.toLowerCase(), "hex");
+  const signedMessage = `${timestampSeconds}.${rawBody}`;
+
+  const matched = candidateSecrets.some((candidate) => {
+    const expectedHex = createHmac("sha256", candidate).update(signedMessage).digest("hex");
+    const expectedBuf = Buffer.from(expectedHex, "hex");
+    return providedBuf.length === expectedBuf.length && timingSafeEqual(providedBuf, expectedBuf);
+  });
+
+  if (!matched) {
     return { ok: false, reason: "INVALID_SIGNATURE" };
   }
 

@@ -30,6 +30,7 @@ export function processCmsRevalidation(input: {
 
   const verification = verifyRevalidateWebhook({
     secret: env.REVALIDATE_HMAC_SECRET,
+    previousSecret: env.REVALIDATE_HMAC_SECRET_PREVIOUS ?? null,
     rawBody: input.rawBody,
     signatureHeader: input.signatureHeader,
     timestampHeader: input.timestampHeader,

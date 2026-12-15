@@ -23,6 +23,9 @@ export default async function ProtectedPartnerLayout({ children }: { children: R
 
   return (
     <div className="portal-shell">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <PartnerHeader
         companyName={guard.agency.companyName}
         agencyCode={guard.agency.agencyCode}
@@ -31,7 +34,7 @@ export default async function ProtectedPartnerLayout({ children }: { children: R
         staffName={guard.staff.fullName}
         staffRole={guard.staff.role}
       />
-      <main className="portal-main">
+      <main id="main-content" className="portal-main">
         <div className="container form-stack">
           {guard.agency.status === "suspended" ? (
             <div role="alert" className="alert-banner alert-error">

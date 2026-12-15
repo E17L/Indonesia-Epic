@@ -435,8 +435,22 @@ export async function getAdminScheduleManifest(
   };
 }
 
+const PLAUSIBLE_PHONE_CELL = /^\+[0-9\s\-()]{6,25}$/;
+
 function escapeCsvCell(raw: string | number | null | undefined): string {
-  const str = raw === null || raw === undefined ? "" : String(raw);
+  if (raw === null || raw === undefined) return "";
+  if (typeof raw === "number") return String(raw);
+
+  let str = String(raw);
+  const trimmed = str.trimStart();
+  // Neutralize spreadsheet formula execution (OWASP CSV Injection) while preserving international `+62...` phone cells.
+  if (
+    /^[=@\t\r]/.test(trimmed) ||
+    (/^[+-]/.test(trimmed) && !PLAUSIBLE_PHONE_CELL.test(trimmed))
+  ) {
+    str = `'${str}`;
+  }
+
   if (str.includes(",") || str.includes('"') || str.includes("\n") || str.includes("\r")) {
     return `"${str.replace(/"/g, '""')}"`;
   }

@@ -28,8 +28,11 @@ export default async function StorefrontLocaleLayout({
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
       <div lang={locale}>
+        <a href="#main-content" className="skip-link">
+          {locale === "id" ? "Lewati ke konten utama" : "Skip to main content"}
+        </a>
         <StorefrontHeader />
-        {children}
+        <div id="main-content">{children}</div>
         <StorefrontFooter />
       </div>
     </NextIntlClientProvider>
