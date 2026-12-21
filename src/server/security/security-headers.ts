@@ -13,7 +13,7 @@ export function buildSecurityHeaders(opts: SecurityHeadersOptions): Record<strin
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com",
+    "img-src 'self' data: blob: https://cms.indonesiaepic.com https://res.cloudinary.com https://images.unsplash.com",
     "font-src 'self' data:",
     "connect-src 'self' https://*.supabase.co https://challenges.cloudflare.com",
     "frame-src https://challenges.cloudflare.com",

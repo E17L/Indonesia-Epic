@@ -215,13 +215,26 @@ const POSTS_QUERY = /* GraphQL */ `
   }
 `;
 
+function normalizeWpStatus(status: unknown): unknown {
+  if (typeof status !== "string") return status;
+  const s = status.trim().toLowerCase();
+  if (s === "publish" || s === "published") return "published";
+  if (s === "trash" || s === "private" || s === "archived") return "archived";
+  if (s === "draft" || s === "pending" || s === "future" || s === "auto-draft") return "draft";
+  return status;
+}
+
 function coerceNodes(data: unknown, field: string): unknown[] {
   const root = data as Record<string, { nodes?: unknown[] } | undefined> | null;
   const nodes = root?.[field]?.nodes;
   if (!Array.isArray(nodes)) return [];
   return nodes.map((n) => {
     const obj = n as Record<string, unknown>;
-    return typeof obj.id === "number" ? { ...obj, id: String(obj.id) } : obj;
+    return {
+      ...obj,
+      id: typeof obj.id === "number" ? String(obj.id) : obj.id,
+      ...(obj.status !== undefined ? { status: normalizeWpStatus(obj.status) } : {}),
+    };
   });
 }
 
