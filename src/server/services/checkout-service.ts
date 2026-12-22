@@ -3,6 +3,7 @@ import { and, desc, eq, gt, sql } from "drizzle-orm";
 import { z } from "zod";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type AppLocale } from "@/i18n/routing";
 import type { SessionUser } from "@/server/auth/types";
+import type { CmsImage } from "@/server/cms/types";
 import { getPublishedPackageBySlug, verifyPackagePublished } from "@/server/cms/wordpress-client";
 import { bookingPolicyFromEnv } from "@/server/config/booking-policy";
 import { serverEnv } from "@/server/config/env";
@@ -417,6 +418,8 @@ export interface CheckoutPageContextDto {
   packageId: string;
   packageSlug: string;
   packageTitle: string;
+  destinationName: string;
+  heroImage: CmsImage;
   durationDays: number;
   durationNights: number;
   schedule: PublicScheduleDto;
@@ -444,6 +447,8 @@ export async function getB2cCheckoutPageData(
     packageId: pkg.id,
     packageSlug: pkg.slug,
     packageTitle: pkg.title,
+    destinationName: pkg.destinationName,
+    heroImage: pkg.heroImage,
     durationDays: pkg.durationDays,
     durationNights: pkg.durationNights,
     schedule,

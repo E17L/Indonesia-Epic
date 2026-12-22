@@ -28,8 +28,9 @@ export default async function CustomerAccountBookingDetailPage({
   }
 
   const appLocale = locale as AppLocale;
-  const [t, booking] = await Promise.all([
+  const [t, tBooking, booking] = await Promise.all([
     getTranslations("account"),
+    getTranslations("bookingAccess"),
     getCustomerBookingDetailForCurrentRequest(id),
   ]);
 
@@ -37,13 +38,19 @@ export default async function CustomerAccountBookingDetailPage({
 
   return (
     <main>
-      <section className="section">
-        <div className="container form-stack">
-          <div>
+      <div className="page-header page-header-clean">
+        <div className="container">
+          <p className="back-link-row">
             <Link href="/account" className="section-link">
               ← {t("backToAccount")}
             </Link>
-          </div>
+          </p>
+          <h1>{tBooking("pageTitle")}</h1>
+        </div>
+      </div>
+
+      <section className="section section-surface section-tight-top">
+        <div className="container">
           <BookingDetailView initialBooking={booking} locale={appLocale} />
         </div>
       </section>

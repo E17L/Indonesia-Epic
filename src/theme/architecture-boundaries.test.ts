@@ -29,12 +29,15 @@ function collectFiles(dir: string, ext: string): string[] {
 describe("Centralized Theme (src/theme/theme.ts)", () => {
   it("generates CSS custom properties for every color and typography token", () => {
     const css = buildThemeCssVariables(appTheme);
-    expect(css).toContain("--color-brand: #0f766e;");
-    expect(css).toContain("--color-background: #f8fafc;");
+    expect(css).toContain("--color-brand: #1211ca;");
+    expect(css).toContain("--color-background: #f5f6fc;");
+    expect(css).toContain("--color-footer-bg: #020284;");
     expect(css).toContain("--font-body:");
     expect(css).toContain("--font-heading:");
+    expect(css).toContain("--font-annotation:");
     expect(css).toContain("--text-hero-title:");
     expect(css).toContain("--weight-bold: 700;");
+    expect(css).toContain("--weight-black: 900;");
     expect(css).toContain("--leading-normal: 1.6;");
     expect(css).toContain("--tracking-tight: -0.02em;");
   });

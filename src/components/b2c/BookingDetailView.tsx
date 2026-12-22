@@ -7,10 +7,12 @@ import type { AppLocale } from "@/i18n/routing";
 import { formatCurrency, formatCutoffWib, formatShortDate } from "@/lib/formatters";
 import type { CustomerBookingDetailDto } from "@/server/services/guest-booking-service";
 
-function statusBadgeClass(status: string): string {
-  if (status === "confirmed" || status === "completed") return "badge badge-ok";
-  if (status === "pending_payment" || status === "partially_paid") return "badge badge-warn";
-  return "badge badge-sold";
+function statusToneClass(status: string): string {
+  if (status === "confirmed" || status === "completed") return "schedule-status schedule-status-ok";
+  if (status === "pending_payment" || status === "partially_paid") {
+    return "schedule-status schedule-status-warn";
+  }
+  return "schedule-status schedule-status-sold";
 }
 
 export function BookingDetailView({
@@ -25,6 +27,14 @@ export function BookingDetailView({
   const t = useTranslations("bookingAccess");
   const editor = useBookingDetailEditor(initialBooking, locale, accessToken);
   const { booking } = editor;
+
+  const isConfirmed = booking.status === "confirmed" || booking.status === "completed";
+  const isPending = booking.status === "pending_payment" || booking.status === "partially_paid";
+  const statusLabel = isConfirmed
+    ? t("statusConfirmed")
+    : isPending
+      ? t("statusPending")
+      : t("statusCancelled");
 
   async function handleSaveManifest(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -46,10 +56,28 @@ export function BookingDetailView({
           </div>
         ) : null}
 
+        <section className="surface-panel booking-summary-card" aria-labelledby="voucher-heading">
+          <span className={statusToneClass(booking.status)}>{statusLabel}</span>
+          <h2 id="voucher-heading" className="panel-heading booking-summary-title">
+            {booking.packageTitle}
+          </h2>
+          <div className="mono-code booking-ref-code">{booking.bookingReference}</div>
+          <p className="muted-copy booking-meta-line">
+            {formatShortDate(booking.departureDate, locale)} –{" "}
+            {formatShortDate(booking.returnDate, locale)}
+          </p>
+          <p className="panel-note">
+            {booking.contactName} · {booking.contactEmail} · {booking.contactPhone}
+          </p>
+          <p className="schedule-cutoff">
+            {t("cutoffLabel")}: {formatCutoffWib(booking.bookingCutoffAt, locale)}
+          </p>
+        </section>
+
         <section className="surface-panel form-stack" aria-labelledby="manifest-heading">
           <div>
             <h2 id="manifest-heading" className="panel-heading">
-              {t("manifestTitle")} ({editor.participants.length})
+              {t("manifestTitle")}
             </h2>
             <p className="panel-subtitle">
               {booking.canEditParticipants ? t("manifestEditableHint") : t("manifestLockedHint")}
@@ -58,15 +86,15 @@ export function BookingDetailView({
 
           <form onSubmit={handleSaveManifest} className="form-stack">
             {editor.participants.map((p, idx) => (
-              <div key={p.id} className="schedule-card">
-                <div className="schedule-top">
-                  <strong>#{idx + 1}</strong>
-                  <span className="badge badge-brand">
-                    {p.participantType === "adult" ? t("adultTag") : t("childTag")}
-                  </span>
-                </div>
+              <div key={p.id} className="manifest-group">
+                <p className="manifest-traveler-label manifest-traveler-brand">
+                  {t("participantLabel", {
+                    index: idx + 1,
+                    type: p.participantType === "adult" ? t("adultTag") : t("childTag"),
+                  })}
+                </p>
 
-                <div className="form-grid">
+                <div className="form-two-col">
                   <label className="field">
                     <span className="field-label">{t("nameField")}</span>
                     <input
@@ -95,27 +123,31 @@ export function BookingDetailView({
                       }
                     />
                   </label>
-
-                  <label className="field">
-                    <span className="field-label">{t("notesField")}</span>
-                    <input
-                      type="text"
-                      maxLength={500}
-                      disabled={!booking.canEditParticipants}
-                      className="input"
-                      value={p.specialRequests ?? ""}
-                      onChange={(e) =>
-                        editor.updateParticipantField(p.id, { specialRequests: e.target.value })
-                      }
-                    />
-                  </label>
                 </div>
+
+                <label className="field">
+                  <span className="field-label">{t("notesField")}</span>
+                  <input
+                    type="text"
+                    maxLength={500}
+                    disabled={!booking.canEditParticipants}
+                    className="input"
+                    value={p.specialRequests ?? ""}
+                    onChange={(e) =>
+                      editor.updateParticipantField(p.id, { specialRequests: e.target.value })
+                    }
+                  />
+                </label>
               </div>
             ))}
 
             {booking.canEditParticipants ? (
               <div>
-                <button type="submit" className="btn btn-primary" disabled={editor.savingManifest}>
+                <button
+                  type="submit"
+                  className="btn btn-secondary btn-outline-brand"
+                  disabled={editor.savingManifest}
+                >
                   {editor.savingManifest ? t("savingManifest") : t("saveManifestBtn")}
                 </button>
               </div>
@@ -124,47 +156,34 @@ export function BookingDetailView({
         </section>
       </div>
 
-      <aside className="surface-panel form-stack" aria-labelledby="voucher-heading">
-        <div className="badge-row">
-          <span className="badge badge-brand">{t("detailEyebrow")}</span>
-          <span className={statusBadgeClass(booking.status)}>
-            {t("statusLabel")}: {booking.status}
-          </span>
-        </div>
-
-        <h2 id="voucher-heading" className="panel-heading">
-          {booking.packageTitle}
+      <aside className="surface-panel form-stack" aria-labelledby="documents-heading">
+        <h2 id="documents-heading" className="panel-heading">
+          {t("documentsTitle")}
         </h2>
-        <div className="mono-code">{booking.bookingReference}</div>
 
-        <div className="schedule-card">
-          <div className="schedule-dates">
-            {t("travelDates")}: {formatShortDate(booking.departureDate, locale)} →{" "}
-            {formatShortDate(booking.returnDate, locale)}
-          </div>
-          <div className="schedule-cutoff">
-            {t("cutoffLabel")}: {formatCutoffWib(booking.bookingCutoffAt, locale)}
-          </div>
-        </div>
+        {isConfirmed ? (
+          <>
+            <div className="alert-banner alert-success">{t("confirmedBanner")}</div>
+            <p className="panel-note">{t("confirmedHelper")}</p>
+          </>
+        ) : isPending ? (
+          <>
+            <div className="alert-banner alert-warning">{t("pendingBanner")}</div>
+            <p className="panel-note">{t("pendingHelper")}</p>
+          </>
+        ) : (
+          <div className="alert-banner alert-error">{statusLabel}</div>
+        )}
 
-        <div className="schedule-card">
-          <strong>{t("leadContact")}</strong>
-          <div>{booking.contactName}</div>
-          <div className="muted-copy">{booking.contactEmail}</div>
-          <div className="muted-copy">{booking.contactPhone}</div>
-        </div>
-
-        <div className="stat-card">
-          <p className="stat-label">{t("totalPaidLabel")}</p>
-          <p className="stat-value">
-            {formatCurrency(booking.totalAmount, booking.currency, locale)}
-          </p>
+        <div className="summary-total-row">
+          <span>{t("totalPaidLabel")}</span>
+          <strong>{formatCurrency(booking.totalAmount, booking.currency, locale)}</strong>
         </div>
 
         {booking.canRetryPayment ? (
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary btn-full"
             disabled={editor.retryingPayment}
             onClick={editor.resumeDokuPayment}
           >
@@ -172,22 +191,23 @@ export function BookingDetailView({
           </button>
         ) : null}
 
-        <div className="schedule-card form-stack">
-          <strong>{t("documentsTitle")}</strong>
+        <div className="booking-docs-actions">
           <a
             href={`/api/bookings/${encodeURIComponent(booking.id)}/documents/invoice${accessToken ? `?token=${encodeURIComponent(accessToken)}` : ""}`}
-            className="btn btn-secondary btn-sm"
+            className="btn btn-secondary btn-outline-brand"
           >
-            {t("downloadInvoiceBtn")} ({booking.invoiceDocumentNumber})
+            {t("downloadInvoiceBtn")}
           </a>
           {booking.hasPaidPayment && booking.receiptDocumentNumber ? (
             <a
               href={`/api/bookings/${encodeURIComponent(booking.id)}/documents/receipt${accessToken ? `?token=${encodeURIComponent(accessToken)}` : ""}`}
-              className="btn btn-primary btn-sm"
+              className="btn btn-secondary btn-outline-brand"
             >
-              {t("downloadReceiptBtn")} ({booking.receiptDocumentNumber})
+              {t("downloadReceiptBtn")}
             </a>
-          ) : null}
+          ) : (
+            <p className="panel-note">{t("receiptLockedHint")}</p>
+          )}
         </div>
       </aside>
     </div>

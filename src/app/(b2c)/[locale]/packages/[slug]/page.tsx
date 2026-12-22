@@ -53,24 +53,23 @@ export default async function PackageDetailPage({
 
   return (
     <main>
-      <div className="page-header">
+      <div className="page-header page-header-clean">
         <div className="container">
-          <div className="badge-row">
-            <span className="badge badge-brand">
-              {t("duration", { days: pkg.durationDays, nights: pkg.durationNights })}
-            </span>
-            <Link href={`/destinations/${pkg.destinationSlug}`} className="badge">
+          <p className="detail-eyebrow">
+            <Link href={`/destinations/${pkg.destinationSlug}`} className="detail-eyebrow-link">
               {pkg.destinationName}
             </Link>
-          </div>
+            {" · "}
+            {t("durationDaysLabel", { days: pkg.durationDays })}
+          </p>
           <h1>{pkg.title}</h1>
           <p>{pkg.summary}</p>
         </div>
       </div>
 
-      <section className="section">
+      <section className="section section-surface section-tight-top">
         <div className="container detail-grid">
-          <div>
+          <div className="detail-main-stack">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={pkg.heroImage.url}
@@ -80,32 +79,35 @@ export default async function PackageDetailPage({
               className="detail-hero-img"
             />
 
-            <div className="surface-panel surface-panel-spaced">
-              <h2 className="panel-heading">{t("overview")}</h2>
-              <p>{pkg.description}</p>
+            <div className="editorial-block">
+              <h2 className="panel-heading-sm">{t("overview")}</h2>
+              <p className="editorial-copy">{pkg.description}</p>
               {pkg.meetingPoint ? (
-                <p className="panel-note">
-                  <strong>{t("meetingPoint")}:</strong> {pkg.meetingPoint}
-                </p>
+                <div className="editorial-subblock">
+                  <h3 className="editorial-subheading">{t("meetingPoint")}</h3>
+                  <p className="panel-note">{pkg.meetingPoint}</p>
+                </div>
               ) : null}
             </div>
 
-            <div className="surface-panel surface-panel-spaced">
+            <div className="editorial-block">
               <h2 className="panel-heading">{t("itinerary")}</h2>
               <ol className="itinerary-list">
                 {pkg.itinerary.map((day) => (
-                  <li key={day.dayNumber} className="itinerary-item">
-                    <span className="badge badge-brand">{t("dayLabel", { day: day.dayNumber })}</span>
+                  <li key={day.dayNumber} className="itinerary-item itinerary-card" data-reveal="">
+                    <span className="itinerary-day-label">
+                      {t("dayLabel", { day: String(day.dayNumber).padStart(2, "0") })}
+                    </span>
                     <h3>{day.title}</h3>
                     <p className="itinerary-summary">{day.summary}</p>
                     <div className="itinerary-meta">
                       <span>
-                        <strong>{t("meals")}:</strong> {day.meals}
+                        <strong>{t("meals")}</strong> {day.meals}
                       </span>
                       {day.accommodation ? (
                         <span>
                           {" · "}
-                          <strong>{t("stay")}:</strong> {day.accommodation}
+                          <strong>{t("stay")}</strong> {day.accommodation}
                         </span>
                       ) : null}
                     </div>
@@ -114,8 +116,8 @@ export default async function PackageDetailPage({
               </ol>
             </div>
 
-            <div className="card-grid">
-              <div className="surface-panel">
+            <div className="inclusions-grid">
+              <div className="surface-panel" data-reveal="">
                 <h2 className="panel-heading-sm">{t("inclusions")}</h2>
                 <ul className="check-list">
                   {pkg.inclusions.map((item) => (
@@ -123,7 +125,7 @@ export default async function PackageDetailPage({
                   ))}
                 </ul>
               </div>
-              <div className="surface-panel">
+              <div className="surface-panel" data-reveal="">
                 <h2 className="panel-heading-sm">{t("exclusions")}</h2>
                 <ul className="check-list">
                   {pkg.exclusions.map((item) => (

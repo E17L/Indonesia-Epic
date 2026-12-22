@@ -27,14 +27,20 @@ export default async function B2cCheckoutPage({
 
   return (
     <main>
-      <div className="page-header">
+      <div className="page-header page-header-clean">
         <div className="container">
+          {checkoutData ? (
+            <p className="back-link-row">
+              <Link href={`/packages/${checkoutData.packageSlug}`} className="section-link">
+                ← {t("backToPackage")}
+              </Link>
+            </p>
+          ) : null}
           <h1>{t("title")}</h1>
-          <p>{t("subtitle")}</p>
         </div>
       </div>
 
-      <section className="section">
+      <section className="section section-surface section-tight-top">
         <div className="container">
           {!checkoutData ? (
             <div className="surface-panel form-stack">

@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PackageCard } from "@/components/b2c/CatalogCards";
 import { routing, type AppLocale } from "@/i18n/routing";
+import { getActiveSchedulePackageIds } from "@/server/services/public-schedule-service";
 import { getPackagesCatalogData } from "@/server/services/storefront-service";
 
 export const revalidate = 3600;
@@ -36,20 +37,29 @@ export default async function PackagesCatalogPage({
     getTranslations("packages"),
     getPackagesCatalogData(locale as AppLocale),
   ]);
+  const activeSchedulePkgIds = await getActiveSchedulePackageIds(
+    packages.map((pkg) => pkg.id),
+  );
 
   return (
     <main>
-      <div className="page-header">
+      <div className="page-header page-header-clean">
         <div className="container">
           <h1>{t("title")}</h1>
           <p>{t("subtitle")}</p>
         </div>
       </div>
 
-      <section className="section">
+      <section className="section section-surface section-tight-top">
         <div className="container card-grid">
           {packages.map((pkg) => (
-            <PackageCard key={pkg.id} pkg={pkg} />
+            <PackageCard
+              key={pkg.id}
+              pkg={pkg}
+              hasActiveSchedule={
+                activeSchedulePkgIds ? activeSchedulePkgIds.has(pkg.id) : true
+              }
+            />
           ))}
         </div>
       </section>

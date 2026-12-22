@@ -54,10 +54,25 @@ export interface OutboundEmailMessage {
 
 export type EmailTransport = (msg: OutboundEmailMessage) => Promise<{ providerMessageId: string }>;
 
+export interface MailingListContactInput {
+  email: string;
+  locale: AppLocale;
+  source: string;
+}
+
+export type MailingListSyncTransport = (
+  input: MailingListContactInput,
+) => Promise<{ contactId: string | null }>;
+
 let customTransportForTests: EmailTransport | null = null;
+let customAudienceSyncForTests: MailingListSyncTransport | null = null;
 
 export function setEmailTransportForTests(transport: EmailTransport | null): void {
   customTransportForTests = transport;
+}
+
+export function setMailingListSyncForTests(transport: MailingListSyncTransport | null): void {
+  customAudienceSyncForTests = transport;
 }
 
 function escapeHtml(raw: string): string {
@@ -244,6 +259,73 @@ export async function sendTransactionalEmail(
     throw new Error("Resend response missing message id");
   }
   return { providerMessageId: data.id };
+}
+
+/**
+ * Adds or updates a subscriber in the configured Resend Audience mailing list
+ * (`POST https://api.resend.com/audiences/:audienceId/contacts`), and optionally
+ * notifies `MAILING_LIST_WEBHOOK_URL` if configured.
+ */
+export async function syncContactToMailingList(
+  input: MailingListContactInput,
+): Promise<{ contactId: string | null; provider: "resend" | "webhook" | "none" }> {
+  if (customAudienceSyncForTests) {
+    const res = await customAudienceSyncForTests(input);
+    return { contactId: res.contactId, provider: "resend" };
+  }
+
+  const env = serverEnv();
+  let contactId: string | null = null;
+  let provider: "resend" | "webhook" | "none" = "none";
+
+  if (env.RESEND_API_KEY && env.RESEND_AUDIENCE_ID) {
+    const response = await fetch(
+      `https://api.resend.com/audiences/${encodeURIComponent(env.RESEND_AUDIENCE_ID)}/contacts`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${env.RESEND_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: input.email,
+          unsubscribed: false,
+        }),
+        signal: AbortSignal.timeout(8_000),
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error(`Resend Audience HTTP ${response.status}`);
+    }
+
+    const data = (await response.json()) as { id?: string };
+    contactId = data.id ?? null;
+    provider = "resend";
+  }
+
+  if (env.MAILING_LIST_WEBHOOK_URL) {
+    const webhookRes = await fetch(env.MAILING_LIST_WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: input.email,
+        locale: input.locale,
+        source: input.source,
+        subscribedAt: new Date().toISOString(),
+      }),
+      signal: AbortSignal.timeout(6_000),
+    });
+
+    if (!webhookRes.ok) {
+      throw new Error(`Mailing list webhook HTTP ${webhookRes.status}`);
+    }
+    if (provider === "none") {
+      provider = "webhook";
+    }
+  }
+
+  return { contactId, provider };
 }
 
 /**

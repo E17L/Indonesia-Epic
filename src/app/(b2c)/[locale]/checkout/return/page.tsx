@@ -28,24 +28,24 @@ export default async function B2cCheckoutReturnPage({
 
   return (
     <main>
-      <section className="section">
-        <div className="container prose">
-          <div className="surface-panel form-stack">
-            <span className="badge badge-brand">DOKU Checkout</span>
-            <h1 className="panel-heading">{t("returnTitle")}</h1>
+      <section className="section section-surface">
+        <div className="container return-center">
+          <div className="surface-panel return-card form-stack">
+            <span className="hero-accent-rule" aria-hidden="true" />
+            <h1 className="return-heading">{t("returnTitle")}</h1>
+            <p className="muted-copy">{t("returnBody")}</p>
             {safeRef ? (
-              <p className="lead-copy">
-                <strong>{t("returnReference")}:</strong>{" "}
+              <div className="return-ref-box">
+                <span className="return-ref-label">{t("returnReference")}</span>
                 <code className="mono-code">{safeRef}</code>
-              </p>
+              </div>
             ) : null}
-            <p>{t("returnBody")}</p>
-            <p className="panel-note">{t("returnSecurityNote")}</p>
-            <div>
-              <Link href="/packages" className="btn btn-primary">
-                {t("backToPackages")}
-              </Link>
-            </div>
+            <Link href="/bookings/lookup" className="btn btn-primary btn-full">
+              {t("findYourBooking")}
+            </Link>
+            <Link href="/packages" className="section-link">
+              {t("backToPackages")} →
+            </Link>
           </div>
         </div>
       </section>

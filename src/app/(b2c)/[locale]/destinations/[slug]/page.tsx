@@ -3,7 +3,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PackageCard } from "@/components/b2c/CatalogCards";
+import { Link } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
+import { getActiveSchedulePackageIds } from "@/server/services/public-schedule-service";
 import {
   getDestinationDetailData,
   listLocalizedDestinationParams,
@@ -49,20 +51,20 @@ export default async function DestinationDetailPage({
 
   if (!data) notFound();
   const { destination, packages } = data;
+  const activeSchedulePkgIds = await getActiveSchedulePackageIds(
+    packages.map((pkg) => pkg.id),
+  );
 
   return (
     <main>
-      <div className="page-header">
+      <div className="page-header page-header-clean">
         <div className="container">
-          <div className="badge-row">
-            <span className="badge">{destination.region}</span>
-          </div>
           <h1>{destination.name}</h1>
           <p>{destination.tagline}</p>
         </div>
       </div>
 
-      <section className="section">
+      <section className="section section-surface section-tight-top">
         <div className="container detail-grid">
           <div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -75,28 +77,47 @@ export default async function DestinationDetailPage({
             />
             <p className="lead-copy">{destination.description}</p>
           </div>
-          <aside className="surface-panel">
+          <aside className="surface-panel surface-mint" data-reveal="">
             <h2 className="panel-heading-sm">{t("highlights")}</h2>
-            <ul className="check-list">
+            <ul className="highlight-check-list">
               {destination.highlights.map((h) => (
-                <li key={h}>{h}</li>
+                <li key={h}>
+                  <span className="highlight-check-mark" aria-hidden="true">
+                    ✓
+                  </span>
+                  <span>{h}</span>
+                </li>
               ))}
             </ul>
           </aside>
         </div>
       </section>
 
-      <section className="section section-muted">
+      <section className="section section-mint">
         <div className="container">
-          <div className="section-header">
+          <div className="section-header" data-reveal="">
             <h2>{t("packagesInRegion", { name: destination.name })}</h2>
           </div>
           {packages.length === 0 ? (
-            <p className="muted-copy">{t("noPackagesYet")}</p>
+            <div className="surface-panel empty-state-card">
+              <h3 className="panel-heading-sm">{t("noPackagesTitle")}</h3>
+              <p className="muted-copy">{t("noPackagesYet")}</p>
+              <div>
+                <Link href="/packages" className="btn btn-secondary btn-sm">
+                  {t("browseAllPackages")}
+                </Link>
+              </div>
+            </div>
           ) : (
             <div className="card-grid">
               {packages.map((pkg) => (
-                <PackageCard key={pkg.id} pkg={pkg} />
+                <PackageCard
+                  key={pkg.id}
+                  pkg={pkg}
+                  hasActiveSchedule={
+                    activeSchedulePkgIds ? activeSchedulePkgIds.has(pkg.id) : true
+                  }
+                />
               ))}
             </div>
           )}

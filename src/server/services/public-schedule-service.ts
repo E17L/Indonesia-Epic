@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, sql } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getPublishedPackageBySlug, verifyPackagePublished } from "@/server/cms/wordpress-client";
 import { getDb } from "@/server/db/client";
@@ -134,4 +134,33 @@ export async function getPublicPackageAvailabilityBySlug(
     ? await listPublicSchedules(getDb(), { wpPackageId: pkg.id })
     : [];
   return { found: true, packageId: pkg.id, slug: pkg.slug, schedules };
+}
+
+/**
+ * Returns the set of `wpPackageId`s that currently have at least one active
+ * upcoming public schedule (before `booking_cutoff_at`).
+ * Returns `null` when `DATABASE_URL` is unavailable so catalog cards do not
+ * falsely render as unavailable during offline builds.
+ */
+export async function getActiveSchedulePackageIds(
+  wpPackageIds: string[],
+): Promise<Set<string> | null> {
+  if (!process.env.DATABASE_URL) {
+    return null;
+  }
+  const uniqueIds = [...new Set(wpPackageIds.map((id) => id.trim()).filter(Boolean))];
+  if (uniqueIds.length === 0) {
+    return new Set();
+  }
+  const rows = await getDb()
+    .selectDistinct({ wpPackageId: tourSchedules.wpPackageId })
+    .from(tourSchedules)
+    .where(
+      and(
+        eq(tourSchedules.status, "active"),
+        gt(tourSchedules.bookingCutoffAt, sql`now()`),
+        inArray(tourSchedules.wpPackageId, uniqueIds),
+      ),
+    );
+  return new Set(rows.map((r) => r.wpPackageId));
 }

@@ -29,12 +29,23 @@ export default async function GuestMagicLinkBookingPage({
 
   return (
     <main>
-      <section className="section">
+      <div className="page-header page-header-clean">
+        <div className="container">
+          <p className="back-link-row">
+            <Link href="/bookings/lookup" className="section-link">
+              ← {t("findAnotherBooking")}
+            </Link>
+          </p>
+          <h1>{t("pageTitle")}</h1>
+        </div>
+      </div>
+
+      <section className="section section-surface section-tight-top">
         <div className="container">
           {!booking ? (
             <div className="surface-panel form-stack prose">
               <span className="badge badge-sold">404</span>
-              <h1 className="panel-heading">{t("invalidLinkTitle")}</h1>
+              <h2 className="panel-heading">{t("invalidLinkTitle")}</h2>
               <p className="muted-copy">{t("invalidLinkBody")}</p>
               <div>
                 <Link href="/bookings/lookup" className="btn btn-primary">

@@ -39,14 +39,13 @@ export default async function DestinationsDirectoryPage({
 
   return (
     <main>
-      <div className="page-header">
+      <div className="page-header page-header-clean">
         <div className="container">
           <h1>{t("title")}</h1>
-          <p>{t("subtitle")}</p>
         </div>
       </div>
 
-      <section className="section">
+      <section className="section section-surface section-tight-top">
         <div className="container card-grid">
           {destinations.map((d) => (
             <DestinationCard key={d.id} destination={d} />

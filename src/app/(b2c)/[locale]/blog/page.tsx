@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BlogPostCard } from "@/components/b2c/CatalogCards";
+import { NewsletterSection } from "@/components/b2c/NewsletterSection";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { getBlogCatalogData } from "@/server/services/storefront-service";
 
@@ -39,20 +40,22 @@ export default async function BlogDirectoryPage({
 
   return (
     <main>
-      <div className="page-header">
+      <div className="page-header page-header-clean">
         <div className="container">
           <h1>{t("title")}</h1>
           <p>{t("subtitle")}</p>
         </div>
       </div>
 
-      <section className="section">
+      <section className="section section-surface section-tight-top">
         <div className="container card-grid">
           {posts.map((post) => (
             <BlogPostCard key={post.id} post={post} />
           ))}
         </div>
       </section>
+
+      <NewsletterSection locale={locale as AppLocale} source="storefront_blog" />
     </main>
   );
 }

@@ -52,12 +52,11 @@ export default async function BlogPostDetailPage({
 
   return (
     <main>
-      <div className="page-header">
+      <div className="page-header page-header-clean">
         <div className="container prose">
-          <div className="badge-row">
-            <span className="badge badge-brand">{post.category}</span>
-            <span className="badge">{t("readingTime", { minutes: post.readingMinutes })}</span>
-          </div>
+          <p className="detail-eyebrow">
+            {post.category} · {t("readingTime", { minutes: post.readingMinutes })}
+          </p>
           <h1>{post.title}</h1>
           <p>
             {t("byAuthor", { author: post.authorName })} · {formattedPublishedDate}
@@ -65,7 +64,7 @@ export default async function BlogPostDetailPage({
         </div>
       </div>
 
-      <article className="section">
+      <article className="section section-surface section-tight-top">
         <div className="container prose">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -78,7 +77,7 @@ export default async function BlogPostDetailPage({
           {/* Sanitized server-side via sanitizeCmsHtml() before returning from wordpress-client */}
           <div dangerouslySetInnerHTML={{ __html: post.contentHtml }} />
           <p className="prose-back">
-            <Link href="/blog" className="section-link">
+            <Link href="/blog" className="btn btn-secondary btn-sm">
               ← {t("backToJournal")}
             </Link>
           </p>

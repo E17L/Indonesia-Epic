@@ -48,6 +48,7 @@ export const REFUND_STATUSES = ["pending", "processed", "failed"] as const;
 export const NOTIFICATION_STATUSES = ["sent", "delivered", "bounced", "failed"] as const;
 export const OUTBOX_STATUSES = ["pending", "sending", "sent", "failed"] as const;
 export const INVITATION_ROLES = ["agency_admin", "agency_agent"] as const;
+export const NEWSLETTER_STATUSES = ["subscribed", "unsubscribed"] as const;
 
 export type UserRole = (typeof USER_ROLES)[number];
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
@@ -547,5 +548,29 @@ export const agencyInvitations = pgTable(
       .on(t.partnerAgencyId, sql`lower(${t.email})`)
       .where(sql`accepted_at IS NULL AND revoked_at IS NULL`),
     check("chk_invitation_role", inList("role", INVITATION_ROLES)),
+  ],
+);
+
+/* ------------------------------------------------------------------ */
+/* Newsletter mailing list subscribers                                 */
+/* ------------------------------------------------------------------ */
+export const newsletterSubscribers = pgTable(
+  "newsletter_subscribers",
+  {
+    id: id(),
+    email: varchar("email", { length: 255 }).notNull(),
+    locale: varchar("locale", { length: 10 }).notNull().default("en"),
+    source: varchar("source", { length: 50 }).notNull().default("storefront_home"),
+    status: varchar("status", { length: 20 }).notNull().default("subscribed"),
+    providerContactId: varchar("provider_contact_id", { length: 255 }),
+    subscribedAt: ts("subscribed_at").notNull().defaultNow(),
+    unsubscribedAt: ts("unsubscribed_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("uq_newsletter_subscribers_email_lower").on(sql`lower(${t.email})`),
+    index("idx_newsletter_subscribers_status").on(t.status, t.subscribedAt),
+    check("chk_newsletter_status", inList("status", NEWSLETTER_STATUSES)),
   ],
 );
