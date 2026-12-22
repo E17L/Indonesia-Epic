@@ -74,7 +74,7 @@ export function AdminScheduleManager({
   }
 
   return (
-    <div className="form-stack">
+    <div className="portal-stack">
       {errorMessage ? (
         <div role="alert" className="alert-banner alert-error">
           {errorMessage}
@@ -86,9 +86,13 @@ export function AdminScheduleManager({
         </div>
       ) : null}
 
-      <section className="surface-panel" aria-labelledby="create-schedule-heading">
+      <section
+        className="surface-panel form-stack"
+        aria-labelledby="create-schedule-heading"
+        data-reveal=""
+      >
         <h2 id="create-schedule-heading" className="panel-heading">
-          Add Departure Schedule (Shared B2C + B2B Pool)
+          Add departure schedule (shared B2C + B2B pool)
         </h2>
         <form onSubmit={handleCreate} className="form-stack">
           <div className="form-grid">
@@ -213,102 +217,110 @@ export function AdminScheduleManager({
         </form>
       </section>
 
-      <section className="surface-panel" aria-labelledby="schedules-table-heading">
+      <section
+        className="form-stack"
+        aria-labelledby="schedules-table-heading"
+        data-reveal=""
+      >
         <h2 id="schedules-table-heading" className="panel-heading">
-          Configured Schedules ({schedules.length})
+          Configured schedules ({schedules.length})
         </h2>
         {schedules.length === 0 ? (
-          <p className="panel-note">No departure schedules created yet.</p>
+          <div className="surface-panel">
+            <p className="panel-note">No departure schedules created yet.</p>
+          </div>
         ) : (
-          <div className="table-scroll">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Package</th>
-                  <th>Dates</th>
-                  <th>Cutoff (WIB)</th>
-                  <th>Reserved / Capacity</th>
-                  <th>Public Rates</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {schedules.map((s) => (
-                  <tr key={s.id}>
-                    <td>
-                      <strong>{s.packageTitle}</strong>
-                      <div className="muted-copy mono-code">WP #{s.wpPackageId}</div>
-                    </td>
-                    <td>
-                      {formatShortDate(s.departureDate, "en")} → {formatShortDate(s.returnDate, "en")}
-                    </td>
-                    <td>{formatCutoffWib(s.bookingCutoffAt, "en")}</td>
-                    <td>
-                      <div className="inline-controls">
-                        <span className="mono-code">{s.reservedSlots} /</span>
-                        <input
-                          type="number"
-                          min={Math.max(1, s.reservedSlots)}
-                          max={5000}
-                          aria-label={`Capacity for ${s.packageTitle}`}
-                          className="input"
-                          value={capacityDrafts[s.id] ?? String(s.capacity)}
-                          onChange={(e) =>
-                            setCapacityDrafts((prev) => ({ ...prev, [s.id]: e.target.value }))
-                          }
-                        />
-                        <button
-                          type="button"
-                          className="btn btn-secondary btn-sm"
-                          disabled={pending}
-                          onClick={() => handleCapacitySave(s)}
-                        >
-                          Save
-                        </button>
-                      </div>
-                    </td>
-                    <td>
-                      <div>Adult: {formatCurrency(s.publicPriceAdult, s.currency, "en")}</div>
-                      <div className="muted-copy">
-                        Child: {formatCurrency(s.publicPriceChild, s.currency, "en")}
-                      </div>
-                    </td>
-                    <td>
-                      <span
-                        className={`badge ${
-                          s.status === "inactive"
-                            ? "badge-warn"
-                            : s.isFull
-                              ? "badge-sold"
-                              : "badge-ok"
-                        }`}
-                      >
-                        {s.status === "inactive" ? "Inactive" : s.isFull ? "Full" : "Active"}
-                      </span>
-                    </td>
-                    <td>
-                      <div className="inline-controls">
-                        <Link
-                          href={`/admin/schedules/${s.id}/manifest`}
-                          className="btn btn-primary btn-sm"
-                        >
-                          Manifest &amp; CSV
-                        </Link>
-                        <button
-                          type="button"
-                          className="btn btn-secondary btn-sm"
-                          disabled={pending}
-                          onClick={() => handleToggleStatus(s)}
-                        >
-                          {s.status === "active" ? "Deactivate" : "Activate"}
-                        </button>
-                      </div>
-                    </td>
+          <div className="surface-panel table-card">
+            <div className="table-scroll">
+              <table className="data-table data-table-clean">
+                <thead>
+                  <tr>
+                    <th>Package</th>
+                    <th>Dates</th>
+                    <th>Cutoff (WIB)</th>
+                    <th>Reserved / capacity</th>
+                    <th>Public rates</th>
+                    <th>Status</th>
+                    <th>Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {schedules.map((s) => (
+                    <tr key={s.id}>
+                      <td>
+                        <strong>{s.packageTitle}</strong>
+                        <div className="muted-copy mono-code">WP #{s.wpPackageId}</div>
+                      </td>
+                      <td>
+                        {formatShortDate(s.departureDate, "en")} → {formatShortDate(s.returnDate, "en")}
+                      </td>
+                      <td>{formatCutoffWib(s.bookingCutoffAt, "en")}</td>
+                      <td>
+                        <div className="inline-controls">
+                          <span className="mono-code">{s.reservedSlots} /</span>
+                          <input
+                            type="number"
+                            min={Math.max(1, s.reservedSlots)}
+                            max={5000}
+                            aria-label={`Capacity for ${s.packageTitle}`}
+                            className="input input-compact"
+                            value={capacityDrafts[s.id] ?? String(s.capacity)}
+                            onChange={(e) =>
+                              setCapacityDrafts((prev) => ({ ...prev, [s.id]: e.target.value }))
+                            }
+                          />
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-outline-brand btn-sm"
+                            disabled={pending}
+                            onClick={() => handleCapacitySave(s)}
+                          >
+                            Save
+                          </button>
+                        </div>
+                      </td>
+                      <td>
+                        <div>Adult: {formatCurrency(s.publicPriceAdult, s.currency, "en")}</div>
+                        <div className="muted-copy">
+                          Child: {formatCurrency(s.publicPriceChild, s.currency, "en")}
+                        </div>
+                      </td>
+                      <td>
+                        <span
+                          className={`badge ${
+                            s.status === "inactive"
+                              ? "badge-warn"
+                              : s.isFull
+                                ? "badge-sold"
+                                : "badge-ok"
+                          }`}
+                        >
+                          {s.status === "inactive" ? "Inactive" : s.isFull ? "Full" : "Active"}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="inline-controls">
+                          <Link
+                            href={`/admin/schedules/${s.id}/manifest`}
+                            className="btn btn-primary btn-sm"
+                          >
+                            Manifest &amp; CSV
+                          </Link>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-outline-brand btn-sm"
+                            disabled={pending}
+                            onClick={() => handleToggleStatus(s)}
+                          >
+                            {s.status === "active" ? "Deactivate" : "Activate"}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </section>

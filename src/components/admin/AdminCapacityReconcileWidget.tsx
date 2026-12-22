@@ -12,7 +12,15 @@ export function AdminCapacityReconcileWidget({
     useAdminCapacityReconcile(initialDriftCount);
 
   return (
-    <section className="surface-panel form-stack" aria-labelledby="capacity-reconcile-heading">
+    <section
+      className={
+        driftCount === 0
+          ? "surface-panel surface-mint form-stack"
+          : "surface-panel form-stack"
+      }
+      aria-labelledby="capacity-reconcile-heading"
+      data-reveal=""
+    >
       <div className="section-header">
         <div>
           <div className="badge-row">
@@ -21,7 +29,7 @@ export function AdminCapacityReconcileWidget({
             </span>
           </div>
           <h2 id="capacity-reconcile-heading" className="panel-heading-sm">
-            Shared Pool Capacity Reconciliation (v_schedule_capacity_drift)
+            Shared pool capacity reconciliation (v_schedule_capacity_drift)
           </h2>
           <p className="muted-copy">
             Compares every schedule&apos;s <code className="mono-code">reserved_slots</code> against
@@ -30,11 +38,11 @@ export function AdminCapacityReconcileWidget({
         </div>
         <button
           type="button"
-          className="btn btn-secondary btn-sm"
+          className="btn btn-secondary btn-outline-brand btn-sm"
           disabled={running}
           onClick={runCheck}
         >
-          {running ? "Checking…" : "Run Drift Check Now"}
+          {running ? "Checking…" : "Run drift check now"}
         </button>
       </div>
 

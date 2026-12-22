@@ -7,10 +7,14 @@ export default async function AdminPartnerTiersPage() {
   const tiers = await listAdminPartnerTiersForCurrentRequest();
 
   return (
-    <div className="form-stack">
-      <div className="section-header">
+    <div className="portal-stack">
+      <div className="portal-page-header-row" data-reveal="">
         <div>
-          <h1>B2B Partner Commercial Tiers</h1>
+          <div className="portal-kicker-row">
+            <span className="hero-accent-rule" aria-hidden="true" />
+            <span className="annotation-caption">Commercial pricing</span>
+          </div>
+          <h1 className="split-form-heading">B2B partner commercial tiers</h1>
           <p className="muted-copy">
             Default discount rates applied to public prices for approved partner agencies.
           </p>

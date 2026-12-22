@@ -28,10 +28,10 @@ export function PartnerFinanceSummaryView({
   }
 
   return (
-    <div className="form-stack">
+    <div className="portal-stack">
       <div className="stat-grid">
-        <div className="stat-card">
-          <p className="stat-label">Open Bank-Transfer Balance</p>
+        <div className="stat-card" data-reveal="">
+          <p className="stat-label">Open bank-transfer balance</p>
           <p className="stat-value">
             {formatCurrency(summary.kpis.openBankTransferAmount, summary.kpis.currency, "en")}
           </p>
@@ -40,16 +40,16 @@ export function PartnerFinanceSummaryView({
           </p>
         </div>
 
-        <div className="stat-card">
-          <p className="stat-label">Total Settled Net Volume</p>
+        <div className="stat-card stat-card-brand" data-reveal="">
+          <p className="stat-label">Total settled net volume</p>
           <p className="stat-value">
             {formatCurrency(summary.kpis.settledNetAmount, summary.kpis.currency, "en")}
           </p>
           <p className="muted-copy">{summary.kpis.settledCount} verified settlement(s)</p>
         </div>
 
-        <div className="stat-card">
-          <p className="stat-label">Estimated Partner Margin (Settled)</p>
+        <div className="stat-card stat-card-mint" data-reveal="">
+          <p className="stat-label">Estimated partner margin (settled)</p>
           <p className="stat-value">
             +{formatCurrency(summary.kpis.settledEstimatedMargin, summary.kpis.currency, "en")}
           </p>
@@ -57,26 +57,32 @@ export function PartnerFinanceSummaryView({
         </div>
       </div>
 
-      <section className="surface-panel form-stack" aria-labelledby="bank-instructions-heading">
+      <section
+        className="surface-panel surface-mint form-stack"
+        aria-labelledby="bank-instructions-heading"
+        data-reveal=""
+      >
         <div className="badge-row">
           <span className="badge badge-brand">B2B Settlement Account</span>
           {!summary.deferredModules.b2bCreditEnabled ? (
             <span className="badge">Full-Payment Settlement Mode (DOKU &amp; 24h Wire)</span>
           ) : null}
         </div>
-        <h2 id="bank-instructions-heading" className="panel-heading-sm">
-          Designated Manual Bank-Transfer Account
+        <h2 id="bank-instructions-heading" className="panel-heading">
+          Designated manual bank-transfer account
         </h2>
-        <div className="schedule-card">
+        <div className="schedule-card schedule-card-surface">
           <div>
             <strong>Bank:</strong> {summary.bankInstructions.bankName}
           </div>
           <div>
-            <strong>Account Number:</strong>{" "}
-            <code className="mono-code">{summary.bankInstructions.accountNumber}</code>
+            <strong>Account number:</strong>{" "}
+            <code className="mono-code booking-ref-code">
+              {summary.bankInstructions.accountNumber}
+            </code>
           </div>
           <div>
-            <strong>Account Holder:</strong> {summary.bankInstructions.accountHolder}
+            <strong>Account holder:</strong> {summary.bankInstructions.accountHolder}
           </div>
           <p className="muted-copy">
             Always quote the exact <code className="mono-code">BT-TRV-...</code> settlement
@@ -98,18 +104,21 @@ export function PartnerFinanceSummaryView({
         </div>
       ) : null}
 
-      <section className="surface-panel form-stack" aria-labelledby="open-transfers-heading">
+      <section className="form-stack" aria-labelledby="open-transfers-heading" data-reveal="">
         <h2 id="open-transfers-heading" className="panel-heading">
-          Open Bank-Transfer Reservations ({summary.openBankTransfers.length})
+          Open bank-transfer reservations ({summary.openBankTransfers.length})
         </h2>
 
         {summary.openBankTransfers.length === 0 ? (
-          <p className="panel-note">
-            You have no unpaid manual bank-transfer reservations right now.
-          </p>
+          <div className="surface-panel">
+            <p className="panel-note">
+              You have no unpaid manual bank-transfer reservations right now.
+            </p>
+          </div>
         ) : (
-          <div className="table-scroll">
-            <table className="data-table">
+          <div className="surface-panel table-card">
+            <div className="table-scroll">
+              <table className="data-table data-table-clean">
               <thead>
                 <tr>
                   <th>Booking</th>
@@ -199,20 +208,24 @@ export function PartnerFinanceSummaryView({
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         )}
       </section>
 
-      <section className="surface-panel form-stack" aria-labelledby="settled-tx-heading">
+      <section className="form-stack" aria-labelledby="settled-tx-heading" data-reveal="">
         <h2 id="settled-tx-heading" className="panel-heading">
-          Settled Transactions &amp; Downloadable PDFs ({summary.settledTransactions.length})
+          Settled transactions &amp; downloadable PDFs ({summary.settledTransactions.length})
         </h2>
 
         {summary.settledTransactions.length === 0 ? (
-          <p className="panel-note">No settled B2B transactions yet.</p>
+          <div className="surface-panel">
+            <p className="panel-note">No settled B2B transactions yet.</p>
+          </div>
         ) : (
-          <div className="table-scroll">
-            <table className="data-table">
+          <div className="surface-panel table-card">
+            <div className="table-scroll">
+              <table className="data-table data-table-clean">
               <thead>
                 <tr>
                   <th>Booking</th>
@@ -268,6 +281,7 @@ export function PartnerFinanceSummaryView({
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         )}
       </section>

@@ -11,13 +11,19 @@ export default async function PartnerTeamPage() {
   const guard = await getCurrentPartnerPortalGuardState();
   if (guard.state !== "authorized" || guard.staff.role !== "agency_admin") {
     return (
-      <section className="surface-panel" role="alert">
-        <span className="badge badge-sold">403 Restricted</span>
-        <h1 className="panel-heading">Agency Administrator Required</h1>
-        <p className="muted-copy">
-          Only <code>agency_admin</code> accounts may manage sub-users and team invitations.
-        </p>
-      </section>
+      <div className="return-center">
+        <section className="surface-panel return-card form-stack" role="alert">
+          <span className="hero-accent-rule" aria-hidden="true" />
+          <div>
+            <span className="badge badge-sold">403 Restricted</span>
+          </div>
+          <h1 className="return-heading">Agency administrator required</h1>
+          <p className="muted-copy">
+            Only <code className="mono-code">agency_admin</code> accounts may manage sub-users and
+            team invitations.
+          </p>
+        </section>
+      </div>
     );
   }
 
@@ -32,10 +38,14 @@ export default async function PartnerTeamPage() {
   }
 
   return (
-    <div className="form-stack">
-      <div className="section-header">
+    <div className="portal-stack">
+      <div className="portal-page-header-row" data-reveal="">
         <div>
-          <h1>Agency Team &amp; Sub-Users</h1>
+          <div className="portal-kicker-row">
+            <span className="hero-accent-rule" aria-hidden="true" />
+            <span className="annotation-caption">Staff access</span>
+          </div>
+          <h1 className="split-form-heading">Agency team &amp; sub-users</h1>
           <p className="muted-copy">
             Invite booking agents or co-administrators and control portal access for your staff.
           </p>

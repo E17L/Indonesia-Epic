@@ -73,10 +73,14 @@ export function AdminUnifiedBookingManager({
   }
 
   return (
-    <div className="form-stack">
-      <section className="surface-panel form-stack" aria-labelledby="booking-filters-heading">
+    <div className="portal-stack">
+      <section
+        className="surface-panel form-stack"
+        aria-labelledby="booking-filters-heading"
+        data-reveal=""
+      >
         <h2 id="booking-filters-heading" className="panel-heading-sm">
-          Filter Reservations Across Channels
+          Filter reservations across channels
         </h2>
         <form onSubmit={handleFilterSubmit} className="form-stack">
           <div className="form-grid">
@@ -170,7 +174,7 @@ export function AdminUnifiedBookingManager({
             </button>
             <button
               type="button"
-              className="btn btn-secondary btn-sm"
+              className="btn btn-secondary btn-outline-brand btn-sm"
               disabled={loading}
               onClick={handleResetFilters}
             >
@@ -192,133 +196,146 @@ export function AdminUnifiedBookingManager({
         </div>
       ) : null}
 
-      <section className="surface-panel form-stack" aria-labelledby="unified-bookings-heading">
+      <section
+        className="form-stack"
+        aria-labelledby="unified-bookings-heading"
+        data-reveal=""
+      >
         <h2 id="unified-bookings-heading" className="panel-heading">
           Reservations ({bookings.length})
         </h2>
 
         {bookings.length === 0 ? (
-          <p className="panel-note">No reservations match the selected filters.</p>
+          <div className="surface-panel">
+            <p className="panel-note">No reservations match the selected filters.</p>
+          </div>
         ) : (
-          <div className="table-scroll">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Reference &amp; Created</th>
-                  <th>Channel &amp; Agency</th>
-                  <th>Package &amp; Departure</th>
-                  <th>Lead Contact &amp; Pax</th>
-                  <th>Amount &amp; Status</th>
-                  <th>Operations Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {bookings.map((b) => (
-                  <tr key={b.id}>
-                    <td>
-                      <strong className="mono-code">{b.bookingReference}</strong>
-                      <div className="muted-copy">{formatCutoffWib(b.createdAt, "en")}</div>
-                    </td>
-                    <td>
-                      <span
-                        className={`badge ${
-                          b.bookingChannel === "b2b_partner" ? "badge-brand" : "badge-ok"
-                        }`}
-                      >
-                        {b.channelOriginLabel}
-                      </span>
-                      {b.agencyName ? (
+          <div className="surface-panel table-card">
+            <div className="table-scroll">
+              <table className="data-table data-table-clean">
+                <thead>
+                  <tr>
+                    <th>Reference &amp; created</th>
+                    <th>Channel &amp; agency</th>
+                    <th>Package &amp; departure</th>
+                    <th>Lead contact &amp; pax</th>
+                    <th>Amount &amp; status</th>
+                    <th>Operations actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {bookings.map((b) => (
+                    <tr key={b.id}>
+                      <td>
+                        <strong className="mono-code booking-ref-code">{b.bookingReference}</strong>
+                        <div className="muted-copy">{formatCutoffWib(b.createdAt, "en")}</div>
+                      </td>
+                      <td>
+                        <span
+                          className={`badge ${
+                            b.bookingChannel === "b2b_partner" ? "badge-brand" : "badge-ok"
+                          }`}
+                        >
+                          {b.channelOriginLabel}
+                        </span>
+                        {b.agencyName ? (
+                          <div>
+                            <strong>{b.agencyName}</strong>
+                            <div className="mono-code muted-copy">
+                              {b.agencyCode} · {b.pricingTierSnapshot ?? "Contract"}
+                            </div>
+                          </div>
+                        ) : null}
+                      </td>
+                      <td>
                         <div>
-                          <strong>{b.agencyName}</strong>
-                          <div className="mono-code muted-copy">
-                            {b.agencyCode} · {b.pricingTierSnapshot ?? "Contract"}
+                          <strong>{b.packageTitle}</strong>
+                        </div>
+                        <div className="muted-copy">
+                          {formatShortDate(b.departureDate, "en")} →{" "}
+                          {formatShortDate(b.returnDate, "en")}
+                        </div>
+                        <Link
+                          href={`/admin/schedules/${b.scheduleId}/manifest`}
+                          className="section-link"
+                        >
+                          Departure manifest{" "}
+                          <span className="link-arrow" aria-hidden="true">
+                            →
+                          </span>
+                        </Link>
+                      </td>
+                      <td>
+                        <div>{b.contactName}</div>
+                        <div className="muted-copy">{b.contactEmail}</div>
+                        <div className="muted-copy">
+                          {b.adultCount} Adult(s), {b.childCount} Child(ren)
+                        </div>
+                      </td>
+                      <td>
+                        <strong>{formatCurrency(b.totalAmount, b.currency, "en")}</strong>
+                        <div>
+                          <span className={bookingStatusBadge(b.status)}>{b.status}</span>
+                        </div>
+                        {b.refundedAmount > 0 ? (
+                          <div className="muted-copy">
+                            Refunded: {formatCurrency(b.refundedAmount, b.currency, "en")}
+                          </div>
+                        ) : null}
+                      </td>
+                      <td>
+                        <div className="form-stack">
+                          {b.canCancel ? (
+                            <>
+                              <input
+                                type="text"
+                                maxLength={500}
+                                placeholder="Cancellation audit reason"
+                                className="input"
+                                value={cancelReasonDrafts[b.id] ?? ""}
+                                onChange={(e) =>
+                                  setCancelReasonDrafts((prev) => ({
+                                    ...prev,
+                                    [b.id]: e.target.value,
+                                  }))
+                                }
+                              />
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-outline-brand btn-sm"
+                                disabled={cancellingId === b.id}
+                                onClick={() => handleCancel(b)}
+                              >
+                                {cancellingId === b.id
+                                  ? "Cancelling…"
+                                  : "Cancel & Release Seats"}
+                              </button>
+                            </>
+                          ) : null}
+
+                          <div className="inline-controls">
+                            <a
+                              href={`/api/admin/bookings/${encodeURIComponent(b.id)}/documents/invoice`}
+                              className="btn btn-secondary btn-outline-brand btn-sm"
+                            >
+                              Invoice PDF
+                            </a>
+                            {b.settledPaymentId ? (
+                              <a
+                                href={`/api/admin/bookings/${encodeURIComponent(b.id)}/documents/receipt`}
+                                className="btn btn-secondary btn-outline-brand btn-sm"
+                              >
+                                Receipt PDF
+                              </a>
+                            ) : null}
                           </div>
                         </div>
-                      ) : null}
-                    </td>
-                    <td>
-                      <div>{b.packageTitle}</div>
-                      <div className="muted-copy">
-                        {formatShortDate(b.departureDate, "en")} →{" "}
-                        {formatShortDate(b.returnDate, "en")}
-                      </div>
-                      <Link
-                        href={`/admin/schedules/${b.scheduleId}/manifest`}
-                        className="section-link"
-                      >
-                        Departure Manifest →
-                      </Link>
-                    </td>
-                    <td>
-                      <div>{b.contactName}</div>
-                      <div className="muted-copy">{b.contactEmail}</div>
-                      <div className="muted-copy">
-                        {b.adultCount} Adult(s), {b.childCount} Child(ren)
-                      </div>
-                    </td>
-                    <td>
-                      <strong>{formatCurrency(b.totalAmount, b.currency, "en")}</strong>
-                      <div>
-                        <span className={bookingStatusBadge(b.status)}>{b.status}</span>
-                      </div>
-                      {b.refundedAmount > 0 ? (
-                        <div className="muted-copy">
-                          Refunded: {formatCurrency(b.refundedAmount, b.currency, "en")}
-                        </div>
-                      ) : null}
-                    </td>
-                    <td>
-                      <div className="form-stack">
-                        {b.canCancel ? (
-                          <>
-                            <input
-                              type="text"
-                              maxLength={500}
-                              placeholder="Cancellation audit reason"
-                              className="input"
-                              value={cancelReasonDrafts[b.id] ?? ""}
-                              onChange={(e) =>
-                                setCancelReasonDrafts((prev) => ({
-                                  ...prev,
-                                  [b.id]: e.target.value,
-                                }))
-                              }
-                            />
-                            <button
-                              type="button"
-                              className="btn btn-secondary btn-sm"
-                              disabled={cancellingId === b.id}
-                              onClick={() => handleCancel(b)}
-                            >
-                              {cancellingId === b.id
-                                ? "Cancelling…"
-                                : "Cancel & Release Seats"}
-                            </button>
-                          </>
-                        ) : null}
-
-                        <div className="inline-controls">
-                          <a
-                            href={`/api/admin/bookings/${encodeURIComponent(b.id)}/documents/invoice`}
-                            className="btn btn-secondary btn-sm"
-                          >
-                            Invoice PDF
-                          </a>
-                          {b.settledPaymentId ? (
-                            <a
-                              href={`/api/admin/bookings/${encodeURIComponent(b.id)}/documents/receipt`}
-                              className="btn btn-secondary btn-sm"
-                            >
-                              Receipt PDF
-                            </a>
-                          ) : null}
-                        </div>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </section>

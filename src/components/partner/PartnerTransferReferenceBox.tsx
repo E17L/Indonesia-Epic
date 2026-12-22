@@ -20,11 +20,12 @@ export function PartnerTransferReferenceBox({
   }
 
   return (
-    <div className="schedule-card form-stack">
-      <strong>Wire Transfer Reference</strong>
+    <div className="schedule-card schedule-card-surface form-stack">
+      <strong>Wire transfer reference</strong>
       {box.currentReference ? (
         <div>
-          Submitted Reference: <code className="mono-code">{box.currentReference}</code>
+          Submitted reference:{" "}
+          <code className="mono-code booking-ref-code">{box.currentReference}</code>
         </div>
       ) : (
         <p className="muted-copy">

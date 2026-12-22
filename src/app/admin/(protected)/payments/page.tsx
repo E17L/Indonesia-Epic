@@ -7,10 +7,14 @@ export default async function AdminManualPaymentsPage() {
   const queue = await listAdminManualPaymentsForCurrentRequest();
 
   return (
-    <div className="form-stack">
-      <div className="section-header">
+    <div className="portal-stack">
+      <div className="portal-page-header-row" data-reveal="">
         <div>
-          <h1>Manual Bank-Transfer Settlements</h1>
+          <div className="portal-kicker-row">
+            <span className="hero-accent-rule" aria-hidden="true" />
+            <span className="annotation-caption">Treasury queue</span>
+          </div>
+          <h1 className="split-form-heading">Manual bank-transfer settlements</h1>
           <p className="muted-copy">
             Verify incoming B2B wire transfers, confirm held reservations, dispatch partner
             confirmations, and download commercial invoices &amp; payment receipts.

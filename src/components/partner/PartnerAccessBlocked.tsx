@@ -13,20 +13,25 @@ export function PartnerAccessBlocked({
 
   return (
     <div className="auth-center">
-      <section className="surface-panel auth-card" role="alert">
-        <span className="badge badge-sold">403 Partner Access Restricted</span>
-        <h1 className="panel-heading">Partner Portal Restricted</h1>
-        <p className="panel-subtitle">
+      <section className="surface-panel return-card form-stack" role="alert">
+        <span className="hero-accent-rule" aria-hidden="true" />
+        <div>
+          <span className="badge badge-sold">403 Partner Access Restricted</span>
+        </div>
+        <h1 className="return-heading">Partner portal restricted</h1>
+        <p className="muted-copy">
           Signed in as <strong>{email}</strong>. {reason}
         </p>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          disabled={signingOut}
-          onClick={signOut}
-        >
-          {signingOut ? "Signing out…" : "Sign Out"}
-        </button>
+        <div>
+          <button
+            type="button"
+            className="btn btn-secondary btn-outline-brand"
+            disabled={signingOut}
+            onClick={signOut}
+          >
+            {signingOut ? "Signing out…" : "Sign out"}
+          </button>
+        </div>
       </section>
     </div>
   );

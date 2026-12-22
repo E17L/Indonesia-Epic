@@ -90,92 +90,96 @@ export function PartnerTeamManager({
       ) : null}
 
       {team.invitations.length > 0 ? (
-        <section className="surface-panel" aria-labelledby="open-invites-heading">
+        <section className="form-stack" aria-labelledby="open-invites-heading" data-reveal="">
           <h2 id="open-invites-heading" className="panel-heading-sm">
-            Pending Invitations ({team.invitations.length})
+            Pending invitations ({team.invitations.length})
           </h2>
+          <div className="surface-panel table-card">
+            <div className="table-scroll">
+              <table className="data-table data-table-clean">
+                <thead>
+                  <tr>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Expires</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {team.invitations.map((inv) => (
+                    <tr key={inv.id}>
+                      <td>{inv.email}</td>
+                      <td className="mono-code">{inv.role}</td>
+                      <td>{formatShortDate(inv.expiresAt.slice(0, 10), "en")}</td>
+                      <td>
+                        {canMutate ? (
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-outline-brand btn-sm"
+                            disabled={team.pending}
+                            onClick={() => team.revokeInvite(inv.id)}
+                          >
+                            Revoke
+                          </button>
+                        ) : null}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      <section className="form-stack" aria-labelledby="team-members-heading" data-reveal="">
+        <h2 id="team-members-heading" className="panel-heading">
+          Agency staff accounts ({team.staff.length})
+        </h2>
+        <div className="surface-panel table-card">
           <div className="table-scroll">
-            <table className="data-table">
+            <table className="data-table data-table-clean">
               <thead>
                 <tr>
+                  <th>Name</th>
                   <th>Email</th>
                   <th>Role</th>
-                  <th>Expires</th>
+                  <th>Status</th>
                   <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {team.invitations.map((inv) => (
-                  <tr key={inv.id}>
-                    <td>{inv.email}</td>
-                    <td className="mono-code">{inv.role}</td>
-                    <td>{formatShortDate(inv.expiresAt.slice(0, 10), "en")}</td>
+                {team.staff.map((m) => (
+                  <tr key={m.id}>
                     <td>
-                      {canMutate ? (
+                      <strong>{m.fullName}</strong>
+                    </td>
+                    <td>{m.email}</td>
+                    <td className="mono-code">{m.role}</td>
+                    <td>
+                      <span className={`badge ${m.isActive ? "badge-ok" : "badge-sold"}`}>
+                        {m.isActive ? "Active" : "Deactivated"}
+                      </span>
+                    </td>
+                    <td>
+                      {canMutate && m.id !== currentUserId ? (
                         <button
                           type="button"
-                          className="btn btn-secondary btn-sm"
+                          className="btn btn-secondary btn-outline-brand btn-sm"
                           disabled={team.pending}
-                          onClick={() => team.revokeInvite(inv.id)}
+                          onClick={() => team.toggleMemberStatus(m)}
                         >
-                          Revoke
+                          {m.isActive ? "Deactivate" : "Reactivate"}
                         </button>
-                      ) : null}
+                      ) : (
+                        <span className="muted-copy">Current user</span>
+                      )}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </section>
-      ) : null}
-
-      <section className="surface-panel" aria-labelledby="team-members-heading">
-        <h2 id="team-members-heading" className="panel-heading">
-          Agency Staff Accounts ({team.staff.length})
-        </h2>
-        <div className="table-scroll">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {team.staff.map((m) => (
-                <tr key={m.id}>
-                  <td>
-                    <strong>{m.fullName}</strong>
-                  </td>
-                  <td>{m.email}</td>
-                  <td className="mono-code">{m.role}</td>
-                  <td>
-                    <span className={`badge ${m.isActive ? "badge-ok" : "badge-sold"}`}>
-                      {m.isActive ? "Active" : "Deactivated"}
-                    </span>
-                  </td>
-                  <td>
-                    {canMutate && m.id !== currentUserId ? (
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        disabled={team.pending}
-                        onClick={() => team.toggleMemberStatus(m)}
-                      >
-                        {m.isActive ? "Deactivate" : "Reactivate"}
-                      </button>
-                    ) : (
-                      <span className="muted-copy">Current user</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </div>
       </section>
     </div>

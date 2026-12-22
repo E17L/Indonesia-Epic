@@ -7,21 +7,27 @@ export function AdminAccessDenied({ email, role }: { email: string; role: string
 
   return (
     <div className="auth-center">
-      <section className="surface-panel auth-card" role="alert">
-        <span className="badge badge-sold">403 Forbidden</span>
-        <h1 className="panel-heading">Access Denied</h1>
-        <p className="panel-subtitle">
-          Signed in as <strong>{email}</strong> (<code>{role}</code>). Only{" "}
-          <code>ops_admin</code> and <code>super_admin</code> accounts may access this portal.
+      <section className="surface-panel return-card form-stack" role="alert">
+        <span className="hero-accent-rule" aria-hidden="true" />
+        <div>
+          <span className="badge badge-sold">403 Forbidden</span>
+        </div>
+        <h1 className="return-heading">Access denied</h1>
+        <p className="muted-copy">
+          Signed in as <strong>{email}</strong> (<code className="mono-code">{role}</code>). Only{" "}
+          <code className="mono-code">ops_admin</code> and{" "}
+          <code className="mono-code">super_admin</code> accounts may access this portal.
         </p>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={signOut}
-          disabled={signingOut}
-        >
-          {signingOut ? "Signing out…" : "Sign Out & Switch Account"}
-        </button>
+        <div>
+          <button
+            type="button"
+            className="btn btn-secondary btn-outline-brand"
+            onClick={signOut}
+            disabled={signingOut}
+          >
+            {signingOut ? "Signing out…" : "Sign out & switch account"}
+          </button>
+        </div>
       </section>
     </div>
   );

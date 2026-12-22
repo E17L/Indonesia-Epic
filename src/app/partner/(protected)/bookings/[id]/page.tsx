@@ -24,16 +24,19 @@ export default async function PartnerBookingDetailPage({
   }
 
   return (
-    <div className="form-stack">
+    <div className="portal-stack">
       <div>
-        <Link href="/partner" className="section-link">
-          ← Back to Agency Bookings
-        </Link>
+        <p className="back-link-row">
+          <Link href="/partner" className="section-link">
+            ← Back to agency bookings
+          </Link>
+        </p>
+        <h1 className="split-form-heading">{detail.packageTitle}</h1>
       </div>
 
       <div className="detail-grid">
         <div className="form-stack">
-          <section className="surface-panel form-stack">
+          <section className="surface-panel booking-summary-card" data-reveal="">
             <div className="badge-row">
               <span className="badge badge-brand">B2B Partner Reservation</span>
               <span
@@ -49,15 +52,14 @@ export default async function PartnerBookingDetailPage({
               </span>
             </div>
 
-            <h1 className="panel-heading">{detail.packageTitle}</h1>
-            <div className="mono-code">{detail.bookingReference}</div>
+            <div className="mono-code booking-ref-code">{detail.bookingReference}</div>
             {detail.agencyBookingRef ? (
-              <div className="muted-copy">Agency Internal Ref: {detail.agencyBookingRef}</div>
+              <div className="muted-copy">Agency internal ref: {detail.agencyBookingRef}</div>
             ) : null}
 
-            <div className="schedule-card">
+            <div className="schedule-card schedule-card-surface">
               <div>
-                <strong>Travel Dates:</strong> {formatShortDate(detail.departureDate, "en")} →{" "}
+                <strong>Travel dates:</strong> {formatShortDate(detail.departureDate, "en")} –{" "}
                 {formatShortDate(detail.returnDate, "en")}
               </div>
               <div className="muted-copy">
@@ -65,8 +67,8 @@ export default async function PartnerBookingDetailPage({
               </div>
             </div>
 
-            <div className="schedule-card">
-              <strong>End-Traveler Lead Contact</strong>
+            <div className="schedule-card schedule-card-surface">
+              <strong>End-traveler lead contact</strong>
               <div>{detail.endTravelerLeadName}</div>
               <div className="muted-copy">
                 {detail.endTravelerEmail} · {detail.endTravelerPhone}
@@ -74,17 +76,17 @@ export default async function PartnerBookingDetailPage({
             </div>
           </section>
 
-          <section className="surface-panel form-stack">
-            <h2 className="panel-heading-sm">
-              Participant Manifest ({detail.participants.length})
+          <section className="surface-panel form-stack" data-reveal="">
+            <h2 className="panel-heading">
+              Participant manifest ({detail.participants.length})
             </h2>
             {detail.participants.map((p, idx) => (
-              <div key={p.id} className="schedule-card">
+              <div key={p.id} className="schedule-card schedule-card-surface">
                 <div className="schedule-top">
                   <strong>
                     #{idx + 1} · {p.fullName}
                   </strong>
-                  <span className="badge">{p.participantType}</span>
+                  <span className="badge badge-brand">{p.participantType}</span>
                 </div>
                 <div className="muted-copy">
                   ID: {p.identityNumber ?? "—"} · Notes: {p.specialRequests ?? "—"}
@@ -94,41 +96,47 @@ export default async function PartnerBookingDetailPage({
           </section>
         </div>
 
-        <aside className="surface-panel form-stack">
-          <h2 className="panel-heading">Settlement &amp; Net Pricing</h2>
-          <div className="schedule-card">
-            <div>
-              Applied Tier: <strong>{detail.pricingTierSnapshot ?? "Contract"}</strong> (
-              {detail.priceSource})
-            </div>
-            <div>
-              Public Retail:{" "}
-              {formatCurrency(detail.totalPublicAmount, detail.currency, "en")}
-            </div>
-            <div className="muted-copy">
-              Estimated Margin: +{formatCurrency(detail.estimatedMargin, detail.currency, "en")}
-            </div>
-          </div>
+        <aside className="surface-panel order-summary-card" data-reveal="">
+          <h2 className="panel-heading order-summary-heading">Settlement &amp; net pricing</h2>
 
-          <div className="stat-card">
-            <p className="stat-label">Net B2B Payable</p>
+          <div className="stat-card stat-card-brand">
+            <p className="stat-label">Net B2B payable</p>
             <p className="stat-value">
               {formatCurrency(detail.totalNetAmount, detail.currency, "en")}
             </p>
           </div>
 
+          <div className="summary-lines">
+            <div className="summary-line">
+              <span className="muted-copy">Applied tier</span>
+              <strong>
+                {detail.pricingTierSnapshot ?? "Contract"} ({detail.priceSource})
+              </strong>
+            </div>
+            <div className="summary-line">
+              <span className="muted-copy">Public retail</span>
+              <strong>{formatCurrency(detail.totalPublicAmount, detail.currency, "en")}</strong>
+            </div>
+            <div className="summary-line">
+              <span className="muted-copy">Estimated margin</span>
+              <strong className="schedule-status schedule-status-ok">
+                +{formatCurrency(detail.estimatedMargin, detail.currency, "en")}
+              </strong>
+            </div>
+          </div>
+
           {detail.payment ? (
-            <div className="schedule-card">
+            <div className="schedule-card schedule-card-surface">
               <div>
-                <strong>Payment Method:</strong> {detail.payment.paymentMethod}
+                <strong>Payment method:</strong> {detail.payment.paymentMethod}
               </div>
-              <div className="mono-code">Ref: {detail.payment.invoiceNumber}</div>
+              <div className="mono-code booking-ref-code">Ref: {detail.payment.invoiceNumber}</div>
               <div>
-                <strong>Payment Status:</strong> {detail.payment.status}
+                <strong>Payment status:</strong> {detail.payment.status}
               </div>
               {detail.expiresAt && detail.status === "pending_payment" ? (
                 <div className="muted-copy">
-                  Hold Expires (WIB): {formatCutoffWib(detail.expiresAt, "en")}
+                  Hold expires (WIB): {formatCutoffWib(detail.expiresAt, "en")}
                 </div>
               ) : null}
               {detail.payment.paymentMethod === "bank_transfer_manual" &&
@@ -149,30 +157,30 @@ export default async function PartnerBookingDetailPage({
                 </div>
               ) : null}
               {detail.payment.paymentUrl && detail.status === "pending_payment" ? (
-                <a href={detail.payment.paymentUrl} className="btn btn-primary">
-                  Open DOKU Payment Page
+                <a href={detail.payment.paymentUrl} className="btn btn-primary btn-full">
+                  Open DOKU payment page
                 </a>
               ) : null}
             </div>
           ) : null}
 
-          <div className="schedule-card form-stack">
-            <strong>Financial Documents (PDF)</strong>
+          <div className="booking-docs-actions">
+            <strong>Financial documents (PDF)</strong>
             <a
               href={`/api/partner/bookings/${encodeURIComponent(detail.id)}/documents/invoice`}
-              className="btn btn-secondary btn-sm"
+              className="btn btn-secondary btn-outline-brand btn-sm"
             >
-              Download Commercial Invoice ({detail.invoiceDocumentNumber})
+              Download commercial invoice ({detail.invoiceDocumentNumber})
             </a>
             {detail.receiptDocumentNumber ? (
               <a
                 href={`/api/partner/bookings/${encodeURIComponent(detail.id)}/documents/receipt`}
                 className="btn btn-primary btn-sm"
               >
-                Download Payment Receipt ({detail.receiptDocumentNumber})
+                Download payment receipt ({detail.receiptDocumentNumber})
               </a>
             ) : (
-              <p className="muted-copy">
+              <p className="panel-note">
                 Official Payment Receipt PDF unlocks automatically once settlement is verified.
               </p>
             )}

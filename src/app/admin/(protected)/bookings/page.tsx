@@ -7,10 +7,14 @@ export default async function AdminUnifiedBookingsPage() {
   const workspace = await listAdminBookingsForCurrentRequest();
 
   return (
-    <div className="form-stack">
-      <div className="section-header">
+    <div className="portal-stack">
+      <div className="portal-page-header-row" data-reveal="">
         <div>
-          <h1>Unified B2C + B2B Reservations</h1>
+          <div className="portal-kicker-row">
+            <span className="hero-accent-rule" aria-hidden="true" />
+            <span className="annotation-caption">Unified ledger</span>
+          </div>
+          <h1 className="split-form-heading">Unified B2C + B2B reservations</h1>
           <p className="muted-copy">
             Search and filter direct storefront and partner agency bookings, download financial
             PDFs, or manually cancel active reservations to release shared capacity.

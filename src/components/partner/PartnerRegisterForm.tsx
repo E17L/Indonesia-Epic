@@ -36,46 +36,71 @@ export function PartnerRegisterForm() {
 
   if (onboarding.submittedAgencyCode) {
     return (
-      <div className="auth-center">
-        <section className="surface-panel auth-card form-stack">
-          <span className="badge badge-ok">Application Received</span>
-          <h1 className="panel-heading">Partner Application Pending Review</h1>
-          <p>
-            Your agency reference code is{" "}
-            <code className="mono-code">{onboarding.submittedAgencyCode}</code>. Our operations
-            team will verify your business details and email you once your account is approved.
-          </p>
-          <Link href="/partner/login" className="btn btn-secondary">
-            Return to Partner Sign In
-          </Link>
-        </section>
-      </div>
+      <section className="section section-surface">
+        <div className="container return-center">
+          <section className="surface-panel return-card form-stack">
+            <span className="hero-accent-rule" aria-hidden="true" />
+            <div>
+              <span className="badge badge-ok">Application received</span>
+            </div>
+            <h1 className="return-heading">Partner application pending review</h1>
+            <p className="muted-copy">
+              Our operations team will verify your agency credentials and email you once your
+              account and commercial tier are approved.
+            </p>
+            <div className="return-ref-box">
+              <span className="return-ref-label">Agency reference code</span>
+              <code className="mono-code">{onboarding.submittedAgencyCode}</code>
+            </div>
+            <Link href="/partner/login" className="btn btn-primary btn-full">
+              Return to partner sign in
+            </Link>
+          </section>
+        </div>
+      </section>
     );
   }
 
   return (
-    <section className="section">
+    <section className="section section-surface">
       <div className="container prose">
-        <div className="surface-panel form-stack">
-          <div>
-            <span className="badge badge-brand">B2B Onboarding</span>
-            <h1 className="panel-heading">Travel Agency Partner Registration</h1>
-            <p className="panel-subtitle">
-              Approved partners gain isolated tier discounts, sub-user agent accounts, and shared
-              departure capacity.
-            </p>
+        <div className="portal-page-header">
+          <p className="back-link-row">
+            <Link href="/partner/login" className="section-link">
+              ← Back to sign in
+            </Link>
+          </p>
+          <div className="portal-kicker-row">
+            <span className="hero-accent-rule" aria-hidden="true" />
+            <span className="annotation-caption">B2B onboarding</span>
           </div>
+          <h1 className="split-form-heading">Travel agency partner registration</h1>
+          <p className="muted-copy">
+            Approved partners receive isolated tier discounts, team sub-user seats, and live shared
+            departure capacity.
+          </p>
+        </div>
 
-          <form onSubmit={handleSubmit} className="form-stack">
-            {onboarding.errorMessage ? (
-              <div role="alert" className="alert-banner alert-error">
-                {onboarding.errorMessage}
-              </div>
-            ) : null}
+        <form onSubmit={handleSubmit} className="checkout-steps">
+          {onboarding.errorMessage ? (
+            <div role="alert" className="alert-banner alert-error">
+              {onboarding.errorMessage}
+            </div>
+          ) : null}
 
-            <div className="form-grid">
+          <section className="checkout-step" aria-labelledby="partner-reg-agency">
+            <div className="step-header">
+              <span className="step-badge step-badge-mint" aria-hidden="true">
+                01
+              </span>
+              <h2 id="partner-reg-agency" className="step-title">
+                Agency credentials
+              </h2>
+            </div>
+
+            <div className="form-two-col">
               <label className="field">
-                <span className="field-label">Agency Brand Name</span>
+                <span className="field-label">Agency brand name</span>
                 <input
                   type="text"
                   required
@@ -87,7 +112,7 @@ export function PartnerRegisterForm() {
               </label>
 
               <label className="field">
-                <span className="field-label">Legal Entity Name (PT / CV, Optional)</span>
+                <span className="field-label">Legal entity name (PT / CV, optional)</span>
                 <input
                   type="text"
                   maxLength={255}
@@ -98,7 +123,7 @@ export function PartnerRegisterForm() {
               </label>
 
               <label className="field">
-                <span className="field-label">Business License / NIB (Optional)</span>
+                <span className="field-label">Business license / NIB (optional)</span>
                 <input
                   type="text"
                   maxLength={100}
@@ -109,7 +134,7 @@ export function PartnerRegisterForm() {
               </label>
 
               <label className="field">
-                <span className="field-label">Tax ID / NPWP (Optional)</span>
+                <span className="field-label">Tax ID / NPWP (optional)</span>
                 <input
                   type="text"
                   maxLength={50}
@@ -118,9 +143,22 @@ export function PartnerRegisterForm() {
                   onChange={(e) => setTaxIdNpwp(e.target.value)}
                 />
               </label>
+            </div>
+          </section>
 
+          <section className="checkout-step" aria-labelledby="partner-reg-contact">
+            <div className="step-header">
+              <span className="step-badge step-badge-warm" aria-hidden="true">
+                02
+              </span>
+              <h2 id="partner-reg-contact" className="step-title">
+                Official finance &amp; operations contact
+              </h2>
+            </div>
+
+            <div className="form-two-col">
               <label className="field">
-                <span className="field-label">Official Finance / Operations Email</span>
+                <span className="field-label">Official finance / operations email</span>
                 <input
                   type="email"
                   required
@@ -132,7 +170,7 @@ export function PartnerRegisterForm() {
               </label>
 
               <label className="field">
-                <span className="field-label">Official Phone / WhatsApp</span>
+                <span className="field-label">Official phone / WhatsApp</span>
                 <input
                   type="tel"
                   required
@@ -145,7 +183,7 @@ export function PartnerRegisterForm() {
             </div>
 
             <label className="field">
-              <span className="field-label">Office Address (Optional)</span>
+              <span className="field-label">Office address (optional)</span>
               <input
                 type="text"
                 maxLength={1000}
@@ -154,10 +192,21 @@ export function PartnerRegisterForm() {
                 onChange={(e) => setAddress(e.target.value)}
               />
             </label>
+          </section>
 
-            <div className="form-grid">
+          <section className="checkout-step" aria-labelledby="partner-reg-admin">
+            <div className="step-header">
+              <span className="step-badge step-badge-warm" aria-hidden="true">
+                03
+              </span>
+              <h2 id="partner-reg-admin" className="step-title">
+                Primary agency admin account
+              </h2>
+            </div>
+
+            <div className="form-two-col">
               <label className="field">
-                <span className="field-label">Primary Agency Admin Full Name</span>
+                <span className="field-label">Primary admin full name</span>
                 <input
                   type="text"
                   required
@@ -169,7 +218,7 @@ export function PartnerRegisterForm() {
               </label>
 
               <label className="field">
-                <span className="field-label">Primary Admin Login Email</span>
+                <span className="field-label">Primary admin login email</span>
                 <input
                   type="email"
                   required
@@ -179,19 +228,19 @@ export function PartnerRegisterForm() {
                   onChange={(e) => setAdminEmail(e.target.value)}
                 />
               </label>
-
-              <label className="field">
-                <span className="field-label">Password (min. 8 characters)</span>
-                <input
-                  type="password"
-                  required
-                  minLength={8}
-                  className="input"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </label>
             </div>
+
+            <label className="field">
+              <span className="field-label">Password (min. 8 characters)</span>
+              <input
+                type="password"
+                required
+                minLength={8}
+                className="input"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </label>
 
             <div className="btn-row">
               <button
@@ -199,14 +248,14 @@ export function PartnerRegisterForm() {
                 className="btn btn-primary"
                 disabled={onboarding.submitting}
               >
-                {onboarding.submitting ? "Submitting…" : "Submit Partner Application"}
+                {onboarding.submitting ? "Submitting…" : "Submit partner application"}
               </button>
-              <Link href="/partner/login" className="btn btn-secondary">
-                Back to Sign In
+              <Link href="/partner/login" className="btn btn-secondary btn-outline-brand">
+                Cancel
               </Link>
             </div>
-          </form>
-        </div>
+          </section>
+        </form>
       </div>
     </section>
   );
