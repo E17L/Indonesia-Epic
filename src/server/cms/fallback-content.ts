@@ -1,6 +1,12 @@
 import type { AppLocale } from "@/i18n/routing";
 import { appTheme } from "@/theme/theme";
-import type { CmsBlogPost, CmsDestination, CmsImage, CmsTourPackage } from "./types";
+import type {
+  CmsBlogPost,
+  CmsDestination,
+  CmsImage,
+  CmsPromotion,
+  CmsTourPackage,
+} from "./types";
 
 const P = appTheme.illustrationPalette;
 
@@ -20,6 +26,62 @@ interface LocalizedText {
 }
 
 const pick = (text: LocalizedText, locale: AppLocale): string => text[locale];
+
+export function getFallbackPromotions(locale: AppLocale): CmsPromotion[] {
+  return [
+    {
+      id: "promo-dry-season-early-bird",
+      slug: "dry-season-early-bird",
+      locale,
+      status: "published",
+      eyebrow: pick({ en: "Indonesia Epic exclusive", id: "Eksklusif Indonesia Epic" }, locale),
+      highlightLabel: pick({ en: "Up to 15% off", id: "Hemat hingga 15%" }, locale),
+      title: pick({ en: "Dry season travel deals", id: "Promo musim kemarau" }, locale),
+      summary: pick(
+        { en: "Bromo, Ijen & highland departures", id: "Keberangkatan Bromo, Ijen & dataran tinggi" },
+        locale,
+      ),
+      validUntilLabel: pick({ en: "Book by 30 May 2027", id: "Pesan s.d. 30 Mei 2027" }, locale),
+      ctaLabel: pick({ en: "Book now", id: "Pesan sekarang" }, locale),
+      href: "/packages/bromo-sunrise",
+      tone: "brand",
+    },
+    {
+      id: "promo-komodo-cabin-perk",
+      slug: "komodo-cabin-perk",
+      locale,
+      status: "published",
+      eyebrow: pick({ en: "Sail together", id: "Berlayar bersama" }, locale),
+      highlightLabel: pick({ en: "Free harbor transfer", id: "Gratis antar-jemput" }, locale),
+      title: pick({ en: "Komodo phinisi perks", id: "Bonus pelayaran Komodo" }, locale),
+      summary: pick(
+        { en: "Transfers, snorkel gear & more", id: "Antar-jemput, alat snorkel & lainnya" },
+        locale,
+      ),
+      validUntilLabel: pick({ en: "2+ travelers", id: "Min. 2 peserta" }, locale),
+      ctaLabel: pick({ en: "Explore deals", id: "Lihat promo" }, locale),
+      href: "/packages/komodo-phinisi-sailing",
+      tone: "warm",
+    },
+    {
+      id: "promo-bali-midweek",
+      slug: "bali-midweek-escape",
+      locale,
+      status: "published",
+      eyebrow: pick({ en: "Quieter trails", id: "Rute tenang" }, locale),
+      highlightLabel: pick({ en: "Flexible dates", id: "Jadwal fleksibel" }, locale),
+      title: pick({ en: "Midweek Bali escapes", id: "Liburan tengah pekan Bali" }, locale),
+      summary: pick(
+        { en: "Ubud terraces & Nusa Penida", id: "Terasering Ubud & Nusa Penida" },
+        locale,
+      ),
+      validUntilLabel: pick({ en: "Tue–Thu departures", id: "Jadwal Selasa–Kamis" }, locale),
+      ctaLabel: pick({ en: "View trip", id: "Lihat paket" }, locale),
+      href: "/packages/ubud-nusa-penida-escape",
+      tone: "mint",
+    },
+  ];
+}
 
 export function getFallbackDestinations(locale: AppLocale): CmsDestination[] {
   return [

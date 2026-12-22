@@ -26,6 +26,12 @@
     "featuredPackages": "Take the scenic route",
     "featuredPackagesSub": "Departures with live seat counts and transparent retail rates.",
     "viewAllPackages": "All packages",
+    "promotionsAnnotation": "Seasonal offers",
+    "promotionsTitle": "Offers for you",
+    "offersPrev": "Previous offers",
+    "offersNext": "Next offers",
+    "promotionsSubtitle": "Limited-time perks and early-bird windows on upcoming archipelago departures.",
+    "viewAllOffers": "All departures",
     "latestJournal": "Postcards from the road",
     "latestJournalSub": "Seasonality guides, packing checklists, and regional dispatches.",
     "readJournal": "All stories"

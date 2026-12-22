@@ -2,9 +2,14 @@ import "server-only";
 import { z } from "zod";
 import { DEFAULT_LOCALE, type AppLocale } from "@/i18n/routing";
 import { cmsTags } from "@/server/cms/cache-tags";
-import { getFallbackBlogPosts, getFallbackDestinations, getFallbackPackages } from "@/server/cms/fallback-content";
+import {
+  getFallbackBlogPosts,
+  getFallbackDestinations,
+  getFallbackPackages,
+  getFallbackPromotions,
+} from "@/server/cms/fallback-content";
 import { sanitizeCmsHtml } from "@/server/cms/sanitize-html";
-import type { CmsBlogPost, CmsDestination, CmsTourPackage } from "@/server/cms/types";
+import type { CmsBlogPost, CmsDestination, CmsPromotion, CmsTourPackage } from "@/server/cms/types";
 import { serverEnv } from "@/server/config/env";
 import { logger } from "@/server/observability/logger";
 
@@ -76,6 +81,29 @@ const wpBlogPostSchema = z.object({
   publishedAt: z.string(),
   readingMinutes: z.number().int().positive().default(4),
   coverImage: wpImageSchema,
+});
+
+function sanitizePromotionHref(raw: unknown): string {
+  if (typeof raw !== "string") return "/packages";
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return "/packages";
+  return trimmed;
+}
+
+const wpPromotionSchema = z.object({
+  id: z.string(),
+  slug: z.string(),
+  status: z.enum(["draft", "published", "archived"]).default("published"),
+  eyebrow: z.string().default("Offer"),
+  highlightLabel: z.string().default(""),
+  title: z.string(),
+  summary: z.string().default(""),
+  validUntilLabel: z.string().default(""),
+  ctaLabel: z.string().default("Explore"),
+  href: z.preprocess(sanitizePromotionHref, z.string()),
+  tone: z.enum(["brand", "mint", "warm"]).default("brand"),
+  startsAt: z.string().nullable().optional(),
+  endsAt: z.string().nullable().optional(),
 });
 
 interface GraphQlOptions<T> {
@@ -215,6 +243,28 @@ const POSTS_QUERY = /* GraphQL */ `
   }
 `;
 
+const PROMOTIONS_QUERY = /* GraphQL */ `
+  query ListPromotions($locale: String!) {
+    promotions(where: { language: $locale }) {
+      nodes {
+        id: databaseId
+        slug
+        status
+        eyebrow
+        highlightLabel
+        title
+        summary
+        validUntilLabel
+        ctaLabel
+        href
+        tone
+        startsAt
+        endsAt
+      }
+    }
+  }
+`;
+
 function normalizeWpStatus(status: unknown): unknown {
   if (typeof status !== "string") return status;
   const s = status.trim().toLowerCase();
@@ -333,6 +383,44 @@ export async function getPublishedBlogPostBySlug(
 ): Promise<CmsBlogPost | null> {
   const posts = await listPublishedBlogPosts(locale);
   return posts.find((p) => p.slug === slug) ?? null;
+}
+
+function isPromotionOngoing(promo: CmsPromotion, nowMs: number): boolean {
+  if (promo.startsAt) {
+    const startMs = Date.parse(promo.startsAt);
+    if (!Number.isNaN(startMs) && nowMs < startMs) return false;
+  }
+  if (promo.endsAt) {
+    const endMs = Date.parse(promo.endsAt);
+    if (!Number.isNaN(endMs) && nowMs > endMs) return false;
+  }
+  return true;
+}
+
+/**
+ * Lists currently ongoing `published` promotions editable via Headless WordPress (`WPGraphQL`).
+ * Automatically filters out `draft`/`archived` entries and promotions outside `[startsAt, endsAt]`.
+ */
+export async function listPublishedPromotions(
+  locale: AppLocale = DEFAULT_LOCALE,
+  opts?: { nowMs?: number },
+): Promise<CmsPromotion[]> {
+  const all = isLiveCmsConfigured()
+    ? await fetchWpGraphQl({
+        cacheKey: `promotions:${locale}`,
+        query: PROMOTIONS_QUERY,
+        variables: { locale },
+        tags: [cmsTags.promotions()],
+        parse: (data) =>
+          z
+            .array(wpPromotionSchema)
+            .parse(coerceNodes(data, "promotions"))
+            .map((p) => ({ ...p, locale })),
+      })
+    : getFallbackPromotions(locale);
+
+  const nowMs = opts?.nowMs ?? Date.now();
+  return all.filter((p) => p.status === "published" && isPromotionOngoing(p, nowMs));
 }
 
 /** Test helper to clear the in-memory stale-if-error cache between test cases. */

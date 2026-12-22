@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { BlogPostCard, DestinationCard, PackageCard } from "@/components/b2c/CatalogCards";
 import { HomeHeroShowcase, type HeroSlide } from "@/components/b2c/HomeHeroShowcase";
 import { NewsletterSection } from "@/components/b2c/NewsletterSection";
+import { PromotionsSection } from "@/components/b2c/PromotionsSection";
 import { Link } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { getActiveSchedulePackageIds } from "@/server/services/public-schedule-service";
@@ -112,6 +113,8 @@ export default async function StorefrontHomePage({
           <HomeHeroShowcase slides={heroSlides} />
         </div>
       </section>
+
+      <PromotionsSection promotions={data.promotions} />
 
       <section className="section section-surface">
         <div className="container destinations-bento-section">

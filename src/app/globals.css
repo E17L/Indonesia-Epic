@@ -2216,6 +2216,293 @@ html.motion-ready .itinerary-list > [data-reveal]:nth-child(4) {
   border: 0;
 }
 
+/* Home Offers Banner Strip */
+.offers-section {
+  padding-block: 1.5rem 2.25rem;
+}
+
+.offers-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.offers-nav-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.offers-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-ink-primary);
+  font-family: var(--font-heading);
+  font-size: var(--text-panel-title);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease,
+    color 0.18s ease,
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.offers-nav-btn:hover:not([disabled]) {
+  border-color: var(--color-brand);
+  background: var(--color-surface-muted);
+  color: var(--color-brand);
+}
+
+.offers-nav-btn:active:not([disabled]) {
+  transform: scale(0.92);
+}
+
+.offers-nav-btn[disabled] {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.offers-heading {
+  margin: 0;
+  font-size: var(--text-section-title);
+  font-weight: var(--weight-black);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tighter);
+  color: var(--color-ink-primary);
+}
+
+.offers-strip {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.15rem;
+}
+
+@media (min-width: 48rem) {
+  .offers-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 68rem) {
+  .offers-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.offers-strip-carousel {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 1.15rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0.25rem;
+  padding-block: 0.25rem 0.75rem;
+  scrollbar-width: thin;
+}
+
+.offers-strip-carousel > .offer-tile {
+  flex: 0 0 85%;
+  scroll-snap-align: start;
+}
+
+@media (min-width: 48rem) {
+  .offers-strip-carousel > .offer-tile {
+    flex: 0 0 46%;
+  }
+}
+
+@media (min-width: 68rem) {
+  .offers-strip-carousel > .offer-tile {
+    flex: 0 0 31.2%;
+  }
+}
+
+.offer-tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 5.25rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem 1.35rem;
+  min-height: 10.5rem;
+  border-radius: var(--radius);
+  border: none;
+  text-decoration: none;
+}
+
+.offer-tile-brand {
+  background: linear-gradient(135deg, var(--color-hero-gradient-start) 0%, var(--color-hero-gradient-end) 100%);
+  color: var(--color-ink-on-hero);
+}
+
+.offer-tile-lavender {
+  background: var(--color-surface-muted);
+  color: var(--color-ink-primary);
+}
+
+.offer-tile-mint {
+  background: var(--color-surface-mint);
+  color: var(--color-ink-primary);
+}
+
+.offer-tile-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.offer-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.65rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+}
+
+.offer-badge-light {
+  background: var(--color-route-orange);
+  color: var(--color-ink-on-brand);
+}
+
+.offer-badge-orange {
+  background: var(--color-route-orange);
+  color: var(--color-ink-on-brand);
+}
+
+.offer-badge-mint {
+  background: var(--color-brand);
+  color: var(--color-ink-on-brand);
+}
+
+.offer-tile-title {
+  margin: 0.1rem 0 0;
+  font-size: var(--text-card-title);
+  font-weight: var(--weight-black);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+}
+
+.offer-tile-summary {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-ink-secondary);
+}
+
+.offer-tile-brand .offer-tile-summary {
+  color: var(--color-ink-on-hero-muted);
+}
+
+.offer-highlight {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0.2rem;
+  padding: 0.24rem 0.65rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+}
+
+.offer-highlight-light {
+  background: var(--color-surface);
+  color: var(--color-brand);
+}
+
+.offer-highlight-warm {
+  background: var(--color-status-warning-bg);
+  color: var(--color-status-warning-ink);
+}
+
+.offer-highlight-mint {
+  background: var(--color-surface);
+  color: var(--color-status-available-ink);
+}
+
+.offer-tile-art {
+  position: relative;
+  width: 4.75rem;
+  height: 5.5rem;
+  justify-self: end;
+}
+
+.offer-tag-back,
+.offer-tag-front {
+  position: absolute;
+  inset: 0.45rem;
+  border-radius: var(--radius-sm);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.offer-tag-back {
+  background: var(--color-land-green);
+  transform: rotate(10deg) translate(0.25rem, 0.25rem);
+}
+
+.offer-tag-front {
+  background: var(--color-route-orange);
+  color: var(--color-ink-on-brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-8deg);
+  box-shadow: var(--color-shadow-pill);
+}
+
+.offer-tile-mint .offer-tag-back {
+  background: var(--color-badge-brand-bg);
+}
+
+.offer-tile-mint .offer-tag-front {
+  background: var(--color-brand);
+}
+
+.offer-tile-brand .offer-tag-back {
+  background: var(--color-land-mint);
+}
+
+.offer-tag-symbol {
+  font-family: var(--font-heading);
+  font-size: var(--text-panel-title);
+  font-weight: var(--weight-black);
+  line-height: var(--leading-tight);
+}
+
+.offer-tile:hover .offer-tag-front {
+  transform: rotate(-2deg) scale(1.06);
+}
+
+.offer-tile:hover .offer-tag-back {
+  transform: rotate(14deg) translate(0.35rem, 0.3rem);
+}
+
+html.motion-ready .offers-strip > [data-reveal]:nth-child(2) {
+  transition-delay: 80ms;
+}
+
+html.motion-ready .offers-strip > [data-reveal]:nth-child(3) {
+  transition-delay: 160ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .offer-tag-back,
+  .offer-tag-front {
+    transition: none;
+  }
+}
+
 /* Newsletter Section */
 .newsletter-section {
   padding-block: 3.5rem;

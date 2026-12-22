@@ -1,7 +1,7 @@
 import "server-only";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { formatLongDate } from "@/lib/formatters";
-import type { CmsBlogPost, CmsDestination, CmsTourPackage } from "@/server/cms/types";
+import type { CmsBlogPost, CmsDestination, CmsPromotion, CmsTourPackage } from "@/server/cms/types";
 import {
   getPublishedBlogPostBySlug,
   getPublishedDestinationBySlug,
@@ -9,15 +9,18 @@ import {
   listPublishedBlogPosts,
   listPublishedDestinations,
   listPublishedPackages,
+  listPublishedPromotions,
 } from "@/server/cms/wordpress-client";
 
 const FEATURED_DESTINATIONS_LIMIT = 4;
 const FEATURED_PACKAGES_LIMIT = 4;
+const FEATURED_PROMOTIONS_LIMIT = 12;
 const LATEST_POSTS_LIMIT = 3;
 
 export interface HomePageData {
   featuredDestinations: CmsDestination[];
   featuredPackages: CmsTourPackage[];
+  promotions: CmsPromotion[];
   latestPosts: CmsBlogPost[];
 }
 
@@ -32,15 +35,17 @@ export interface BlogPostDetailData {
 }
 
 export async function getHomePageData(locale: AppLocale): Promise<HomePageData> {
-  const [destinations, packages, posts] = await Promise.all([
+  const [destinations, packages, promotions, posts] = await Promise.all([
     listPublishedDestinations(locale),
     listPublishedPackages(locale),
+    listPublishedPromotions(locale),
     listPublishedBlogPosts(locale),
   ]);
 
   return {
     featuredDestinations: destinations.slice(0, FEATURED_DESTINATIONS_LIMIT),
     featuredPackages: packages.slice(0, FEATURED_PACKAGES_LIMIT),
+    promotions: promotions.slice(0, FEATURED_PROMOTIONS_LIMIT),
     latestPosts: posts.slice(0, LATEST_POSTS_LIMIT),
   };
 }

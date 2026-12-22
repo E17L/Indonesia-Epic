@@ -1,5 +1,8 @@
+import { createElement, type ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getOffersLayoutMode } from "@/lib/offers-layout";
 import { buildRevalidationPlan } from "@/server/cms/cache-tags";
 import { signRevalidateWebhook, verifyRevalidateWebhook } from "@/server/cms/revalidate-webhook";
 import { sanitizeCmsHtml } from "@/server/cms/sanitize-html";
@@ -8,9 +11,11 @@ import {
   getPublishedPackageBySlug,
   listPublishedDestinations,
   listPublishedPackages,
+  listPublishedPromotions,
   verifyPackagePublished,
 } from "@/server/cms/wordpress-client";
 import { resetServerEnvCache } from "@/server/config/env";
+import { getHomePageData } from "@/server/services/storefront-service";
 
 const revalidateTagMock = vi.fn();
 const revalidatePathMock = vi.fn();
@@ -20,7 +25,13 @@ vi.mock("next/cache", () => ({
   revalidatePath: (...args: unknown[]) => revalidatePathMock(...args),
 }));
 
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({ href, children, ...rest }: { href: string; children?: ReactNode; [k: string]: unknown }) =>
+    createElement("a", { href, ...rest }, children),
+}));
+
 import { POST as revalidateRoutePost } from "@/app/api/revalidate/route";
+import { OffersCarousel } from "@/components/b2c/OffersCarousel";
 
 const TEST_SECRET = "super-secret-wp-webhook-hmac-key-2026";
 
@@ -141,11 +152,18 @@ describe("HMAC webhook verification & /api/revalidate (FR-01)", () => {
     ).toEqual({ ok: false, reason: "INVALID_TIMESTAMP" });
   });
 
-  it("buildRevalidationPlan covers destination, post, and all scopes", () => {
+  it("buildRevalidationPlan covers destination, post, promotion, and all scopes", () => {
     expect(buildRevalidationPlan({ contentType: "destination", slug: "komodo-flores" }).paths).toContain(
       "/id/destinations/komodo-flores",
     );
-    expect(buildRevalidationPlan({ contentType: "all" }).tags).toContain("cms:all");
+    const promoPlan = buildRevalidationPlan({ contentType: "promotion", slug: "dry-season-early-bird" });
+    expect(promoPlan.tags).toEqual(
+      expect.arrayContaining(["cms:promotions", "cms:promotion:dry-season-early-bird"]),
+    );
+    expect(promoPlan.paths).toEqual(expect.arrayContaining(["/en", "/id"]));
+    expect(buildRevalidationPlan({ contentType: "all" }).tags).toEqual(
+      expect.arrayContaining(["cms:all", "cms:promotions"]),
+    );
   });
 });
 
@@ -238,5 +256,132 @@ describe("WordPress CMS client (FR-02, BR-1, R7)", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(secondDuringOutage).toEqual(first);
+  });
+
+  it("loads CMS promotions via WPGraphQL, filters draft/expired/future promos, sanitizes hrefs, and handles 0, <3, and >3 counts", async () => {
+    process.env.WORDPRESS_GRAPHQL_URL = "https://cms.example.test/graphql";
+    resetServerEnvCache();
+
+    const nowMs = Date.parse("2027-04-15T10:00:00Z");
+
+    const makeWpPromo = (id: number, overrides: Record<string, unknown> = {}) => ({
+      id,
+      slug: `promo-${id}`,
+      status: "publish",
+      eyebrow: "CMS Promo",
+      highlightLabel: `Save ${id * 5}%`,
+      title: `Deal #${id}`,
+      summary: `Summary for deal ${id}`,
+      validUntilLabel: "Limited time",
+      ctaLabel: "Explore",
+      href: `/packages/deal-${id}`,
+      tone: id % 3 === 0 ? "mint" : id % 2 === 0 ? "warm" : "brand",
+      startsAt: "2027-04-01T00:00:00Z",
+      endsAt: "2027-05-01T00:00:00Z",
+      ...overrides,
+    });
+
+    // Case 1: 0 ongoing promotions (only draft + expired + future)
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          data: {
+            promotions: {
+              nodes: [
+                makeWpPromo(1, { status: "draft" }),
+                makeWpPromo(2, { endsAt: "2027-04-10T00:00:00Z" }),
+                makeWpPromo(3, { startsAt: "2027-04-20T00:00:00Z" }),
+              ],
+            },
+          },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+    const zeroPromos = await listPublishedPromotions("en", { nowMs });
+    expect(zeroPromos).toHaveLength(0);
+    expect(getOffersLayoutMode(zeroPromos.length)).toBe("hidden");
+    const zeroHtml = renderToStaticMarkup(
+      createElement(OffersCarousel, {
+        heading: "Offers for you",
+        prevLabel: "Prev",
+        nextLabel: "Next",
+        promotions: zeroPromos,
+      }),
+    );
+    expect(zeroHtml).toBe("");
+
+    // Case 2: < 3 ongoing promotions (2 active, plus unsafe href sanitized to /packages)
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          data: {
+            promotions: {
+              nodes: [
+                makeWpPromo(10, { href: "javascript:alert(1)" }),
+                makeWpPromo(11, { href: "//evil.example/phish" }),
+              ],
+            },
+          },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+    const twoPromos = await listPublishedPromotions("en", { nowMs });
+    expect(twoPromos).toHaveLength(2);
+    expect(twoPromos.every((p) => p.href === "/packages")).toBe(true);
+    expect(getOffersLayoutMode(twoPromos.length)).toBe("grid");
+    expect(getOffersLayoutMode(1)).toBe("grid");
+    expect(getOffersLayoutMode(3)).toBe("grid");
+    const twoHtml = renderToStaticMarkup(
+      createElement(OffersCarousel, {
+        heading: "Offers for you",
+        prevLabel: "Prev",
+        nextLabel: "Next",
+        promotions: twoPromos,
+      }),
+    );
+    expect(twoHtml).toContain('data-offers-mode="grid"');
+    expect(twoHtml).not.toContain("offers-strip-carousel");
+    expect(twoHtml).not.toContain("offers-nav-btn");
+    expect(twoHtml).toContain("Deal #10");
+    expect(twoHtml).toContain("Deal #11");
+
+    // Case 3: > 3 ongoing promotions (5 active) — none dropped, switches to scrollable carousel mode
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          data: {
+            promotions: {
+              nodes: [1, 2, 3, 4, 5].map((i) => makeWpPromo(20 + i)),
+            },
+          },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+    const fivePromos = await listPublishedPromotions("en", { nowMs });
+    expect(fivePromos).toHaveLength(5);
+    expect(getOffersLayoutMode(fivePromos.length)).toBe("carousel");
+    const fiveHtml = renderToStaticMarkup(
+      createElement(OffersCarousel, {
+        heading: "Offers for you",
+        prevLabel: "Prev",
+        nextLabel: "Next",
+        promotions: fivePromos,
+      }),
+    );
+    expect(fiveHtml).toContain('data-offers-mode="carousel"');
+    expect(fiveHtml).toContain("offers-strip-carousel");
+    expect(fiveHtml).toContain("offers-nav-btn");
+    expect(fiveHtml).toContain("Deal #21");
+    expect(fiveHtml).toContain("Deal #25");
+
+    // Also verify default fallback Home data exposes 3 promos (grid mode)
+    delete process.env.WORDPRESS_GRAPHQL_URL;
+    resetServerEnvCache();
+    const home = await getHomePageData("en");
+    expect(home.promotions).toHaveLength(3);
+    expect(getOffersLayoutMode(home.promotions.length)).toBe("grid");
   });
 });

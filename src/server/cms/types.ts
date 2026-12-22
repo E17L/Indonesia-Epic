@@ -72,3 +72,23 @@ export interface CmsBlogPost {
   readingMinutes: number;
   coverImage: CmsImage;
 }
+
+export type CmsPromotionTone = "brand" | "mint" | "warm";
+
+export interface CmsPromotion {
+  id: string;
+  slug: string;
+  locale: AppLocale;
+  status: CmsPublicationStatus;
+  eyebrow: string;
+  highlightLabel: string;
+  title: string;
+  summary: string;
+  validUntilLabel: string;
+  ctaLabel: string;
+  href: string;
+  tone: CmsPromotionTone;
+  /** Optional ISO-8601 window bounds controlled by CMS editors for ongoing promos. */
+  startsAt?: string | null;
+  endsAt?: string | null;
+}

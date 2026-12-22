@@ -3,7 +3,7 @@ import { z } from "zod";
 
 export const revalidatePayloadSchema = z
   .object({
-    contentType: z.enum(["package", "destination", "post", "all"]),
+    contentType: z.enum(["package", "destination", "post", "promotion", "all"]),
     slug: z
       .string()
       .trim()

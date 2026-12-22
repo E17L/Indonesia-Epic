@@ -1,6 +1,6 @@
 import { SUPPORTED_LOCALES } from "@/i18n/routing";
 
-export type RevalidateContentType = "package" | "destination" | "post" | "all";
+export type RevalidateContentType = "package" | "destination" | "post" | "promotion" | "all";
 
 export const cmsTags = {
   all: () => "cms:all",
@@ -11,6 +11,8 @@ export const cmsTags = {
   packageId: (wpId: string) => `cms:package-id:${wpId}`,
   posts: () => "cms:posts",
   postSlug: (slug: string) => `cms:post:${slug}`,
+  promotions: () => "cms:promotions",
+  promotionSlug: (slug: string) => `cms:promotion:${slug}`,
 } as const;
 
 export interface RevalidationPlan {
@@ -37,6 +39,7 @@ export function buildRevalidationPlan(input: {
     tags.add(cmsTags.destinations());
     tags.add(cmsTags.packages());
     tags.add(cmsTags.posts());
+    tags.add(cmsTags.promotions());
     for (const locale of SUPPORTED_LOCALES) {
       paths.add(`/${locale}`);
       paths.add(`/${locale}/destinations`);
@@ -70,6 +73,12 @@ export function buildRevalidationPlan(input: {
       paths.add(`/${locale}`);
       paths.add(`/${locale}/blog`);
       if (slug) paths.add(`/${locale}/blog/${slug}`);
+    }
+  } else if (input.contentType === "promotion") {
+    tags.add(cmsTags.promotions());
+    if (slug) tags.add(cmsTags.promotionSlug(slug));
+    for (const locale of SUPPORTED_LOCALES) {
+      paths.add(`/${locale}`);
     }
   }
 
