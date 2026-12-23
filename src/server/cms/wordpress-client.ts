@@ -8,6 +8,7 @@ import {
   getFallbackPackages,
   getFallbackPromotions,
 } from "@/server/cms/fallback-content";
+import { resolveSeedPlaceholderImageUrl } from "@/server/cms/placeholder-images";
 import { sanitizeCmsHtml } from "@/server/cms/sanitize-html";
 import type { CmsBlogPost, CmsDestination, CmsPromotion, CmsTourPackage } from "@/server/cms/types";
 import { serverEnv } from "@/server/config/env";
@@ -24,7 +25,7 @@ interface CachedSnapshot<T> {
 const lastKnownGood = new Map<string, CachedSnapshot<unknown>>();
 
 const wpImageSchema = z.object({
-  url: z.string().min(1),
+  url: z.string().min(1).transform(resolveSeedPlaceholderImageUrl),
   alt: z.string().default(""),
   width: z.number().int().positive().default(1200),
   height: z.number().int().positive().default(750),

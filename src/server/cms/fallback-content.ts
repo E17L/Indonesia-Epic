@@ -1,24 +1,11 @@
 import type { AppLocale } from "@/i18n/routing";
-import { appTheme } from "@/theme/theme";
+import { placeholderCmsImage } from "./placeholder-images";
 import type {
   CmsBlogPost,
   CmsDestination,
-  CmsImage,
   CmsPromotion,
   CmsTourPackage,
 } from "./types";
-
-const P = appTheme.illustrationPalette;
-
-const svgDataImage = (bgFrom: string, bgTo: string, label: string): CmsImage => {
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='750' viewBox='0 0 1200 750'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='${bgFrom}'/><stop offset='100%' stop-color='${bgTo}'/></linearGradient></defs><rect width='1200' height='750' fill='url(#g)'/><circle cx='980' cy='160' r='110' fill='${P.sunGlow}'/><path d='M0 560 L300 380 L560 510 L860 320 L1200 500 L1200 750 L0 750 Z' fill='${P.ridgeShadow}'/></svg>`;
-  return {
-    url: `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`,
-    alt: label,
-    width: 1200,
-    height: 750,
-  };
-};
 
 interface LocalizedText {
   en: string;
@@ -110,7 +97,7 @@ export function getFallbackDestinations(locale: AppLocale): CmsDestination[] {
         locale === "id"
           ? ["Matahari terbit Penanjakan & Lautan Pasir Bromo", "Fenomena api biru & danau asam Kawah Ijen", "Air Terjun Tumpak Sewu"]
           : ["Mount Bromo sea-of-sand sunrise", "Ijen crater rim & turquoise lake", "Tumpak Sewu tiered waterfall"],
-      heroImage: svgDataImage(P.volcanoDark, P.volcanoAmber, "East Java Volcanoes"),
+      heroImage: placeholderCmsImage("dest-east-java.svg", "East Java Volcanoes"),
     },
     {
       id: "dest-komodo",
@@ -137,7 +124,7 @@ export function getFallbackDestinations(locale: AppLocale): CmsDestination[] {
         locale === "id"
           ? ["Puncak tiga teluk Pulau Padar", "Trekking komodo bersama ranger resmi", "Snorkeling Manta Point & Taka Makassar"]
           : ["Padar Island three-bay summit", "Ranger-led Komodo dragon walk", "Manta Point & Taka Makassar sandbar"],
-      heroImage: svgDataImage(P.komodoDeep, P.komodoTeal, "Komodo National Park"),
+      heroImage: placeholderCmsImage("dest-komodo.svg", "Komodo National Park"),
     },
     {
       id: "dest-bali",
@@ -164,7 +151,7 @@ export function getFallbackDestinations(locale: AppLocale): CmsDestination[] {
         locale === "id"
           ? ["Pedesaan budaya Ubud & Jatiluwih", "Tebing Kelingking & Broken Beach", "Snorkeling Crystal Bay"]
           : ["Ubud artisan valleys & Jatiluwih terraces", "Kelingking headland & Broken Beach", "Crystal Bay reef drift"],
-      heroImage: svgDataImage(P.baliForest, P.baliEmerald, "Bali and Nusa Penida"),
+      heroImage: placeholderCmsImage("dest-bali.svg", "Bali and Nusa Penida"),
     },
     {
       id: "dest-raja-ampat",
@@ -191,7 +178,7 @@ export function getFallbackDestinations(locale: AppLocale): CmsDestination[] {
         locale === "id"
           ? ["Panorama gugusan karst Piaynemo", "Terumbu karang Selat Dampier", "Pengamatan burung cenderawasih pagi hari"]
           : ["Piaynemo karst viewpoint", "Dampier Strait coral gardens", "Dawn bird-of-paradise trek"],
-      heroImage: svgDataImage(P.rajaNavy, P.rajaCyan, "Raja Ampat Lagoons"),
+      heroImage: placeholderCmsImage("dest-raja-ampat.svg", "Raja Ampat Lagoons"),
     },
   ];
 }
@@ -269,10 +256,10 @@ export function getFallbackPackages(locale: AppLocale): CmsTourPackage[] {
           accommodation: null,
         },
       ],
-      heroImage: svgDataImage(P.slateDark, P.volcanoEmber, "Bromo Sunrise"),
+      heroImage: placeholderCmsImage("pkg-bromo.svg", "Bromo Sunrise"),
       gallery: [
-        svgDataImage(P.slateDark, P.volcanoEmber, "Mount Bromo Caldera"),
-        svgDataImage(P.craterTeal, P.craterBlue, "Ijen Crater Lake"),
+        placeholderCmsImage("pkg-bromo.svg", "Mount Bromo Caldera"),
+        placeholderCmsImage("pkg-ijen.svg", "Ijen Crater Lake"),
       ],
     },
     {
@@ -356,8 +343,8 @@ export function getFallbackPackages(locale: AppLocale): CmsTourPackage[] {
           accommodation: null,
         },
       ],
-      heroImage: svgDataImage(P.komodoDeep, P.komodoAqua, "Komodo Phinisi"),
-      gallery: [svgDataImage(P.komodoDeep, P.komodoAqua, "Padar Bays")],
+      heroImage: placeholderCmsImage("pkg-komodo.svg", "Komodo Phinisi"),
+      gallery: [placeholderCmsImage("pkg-komodo.svg", "Padar Bays")],
     },
     {
       id: "103",
@@ -435,8 +422,8 @@ export function getFallbackPackages(locale: AppLocale): CmsTourPackage[] {
           accommodation: null,
         },
       ],
-      heroImage: svgDataImage(P.baliJade, P.baliMint, "Ubud and Nusa Penida"),
-      gallery: [svgDataImage(P.baliJade, P.baliMint, "Nusa Penida Coast")],
+      heroImage: placeholderCmsImage("pkg-bali.svg", "Ubud and Nusa Penida"),
+      gallery: [placeholderCmsImage("pkg-bali.svg", "Nusa Penida Coast")],
     },
     {
       id: "104",
@@ -514,8 +501,8 @@ export function getFallbackPackages(locale: AppLocale): CmsTourPackage[] {
           accommodation: null,
         },
       ],
-      heroImage: svgDataImage(P.rajaNavy, P.rajaSky, "Raja Ampat Karst"),
-      gallery: [svgDataImage(P.rajaNavy, P.rajaSky, "Piaynemo Lagoon")],
+      heroImage: placeholderCmsImage("pkg-raja.svg", "Raja Ampat Karst"),
+      gallery: [placeholderCmsImage("pkg-raja.svg", "Piaynemo Lagoon")],
     },
     // Non-published fixtures verifying BR-1 filtering in tests and checkout guards:
     {
@@ -534,7 +521,7 @@ export function getFallbackPackages(locale: AppLocale): CmsTourPackage[] {
       inclusions: [],
       exclusions: [],
       itinerary: [],
-      heroImage: svgDataImage(P.neutralDark, P.neutralMid, "Draft"),
+      heroImage: placeholderCmsImage("dest-east-java.svg", "Draft"),
       gallery: [],
     },
     {
@@ -553,7 +540,7 @@ export function getFallbackPackages(locale: AppLocale): CmsTourPackage[] {
       inclusions: [],
       exclusions: [],
       itinerary: [],
-      heroImage: svgDataImage(P.neutralDark, P.neutralMid, "Archived"),
+      heroImage: placeholderCmsImage("dest-bali.svg", "Archived"),
       gallery: [],
     },
   ];
@@ -588,7 +575,7 @@ export function getFallbackBlogPosts(locale: AppLocale): CmsBlogPost[] {
       authorName: "Nadia Pratama",
       publishedAt: "2026-11-15T08:00:00.000Z",
       readingMinutes: 5,
-      coverImage: svgDataImage(P.craterTeal, P.journalGold, "Seasonal Guide"),
+      coverImage: placeholderCmsImage("post-seasonal.svg", "Seasonal Guide"),
     },
     {
       id: "post-2",
@@ -617,7 +604,7 @@ export function getFallbackBlogPosts(locale: AppLocale): CmsBlogPost[] {
       authorName: "Raka Wijaya",
       publishedAt: "2026-11-24T08:00:00.000Z",
       readingMinutes: 4,
-      coverImage: svgDataImage(P.slateDark, P.journalOrange, "Packing Checklist"),
+      coverImage: placeholderCmsImage("post-packing.svg", "Packing Checklist"),
     },
   ];
 }

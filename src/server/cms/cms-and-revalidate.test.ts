@@ -1,9 +1,15 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getOffersLayoutMode } from "@/lib/offers-layout";
 import { buildRevalidationPlan } from "@/server/cms/cache-tags";
+import {
+  resolveSeedPlaceholderImageUrl,
+  SEED_SVG_TO_PLACEHOLDER_PATH,
+} from "@/server/cms/placeholder-images";
 import { signRevalidateWebhook, verifyRevalidateWebhook } from "@/server/cms/revalidate-webhook";
 import { sanitizeCmsHtml } from "@/server/cms/sanitize-html";
 import {
@@ -402,5 +408,21 @@ describe("WordPress CMS client (FR-02, BR-1, R7)", () => {
     warnSpy.mockRestore();
 
     expect(promos).toEqual([]);
+  });
+
+  it("maps WordPress seed SVG URLs to local photographic placeholders while preserving uploaded WP media URLs", () => {
+    expect(
+      resolveSeedPlaceholderImageUrl(
+        "https://cms.indonesiaepic.com/cms/wp-content/plugins/indonesia-epic-headless/assets/seed/dest-raja-ampat.svg",
+      ),
+    ).toBe("/images/placeholders/dest-raja-ampat.jpg");
+
+    const realWpUpload = "https://cms.indonesiaepic.com/cms/wp-content/uploads/2026/12/real-raja-ampat.jpg";
+    expect(resolveSeedPlaceholderImageUrl(realWpUpload)).toBe(realWpUpload);
+
+    for (const relPath of Object.values(SEED_SVG_TO_PLACEHOLDER_PATH)) {
+      const diskPath = join(process.cwd(), "public", relPath.replace(/^\//, ""));
+      expect(existsSync(diskPath), `Missing placeholder asset on disk: ${diskPath}`).toBe(true);
+    }
   });
 });
