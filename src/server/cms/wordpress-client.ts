@@ -400,13 +400,17 @@ function isPromotionOngoing(promo: CmsPromotion, nowMs: number): boolean {
 /**
  * Lists currently ongoing `published` promotions editable via Headless WordPress (`WPGraphQL`).
  * Automatically filters out `draft`/`archived` entries and promotions outside `[startsAt, endsAt]`.
+ * Gracefully degrades to `[]` if the connected WordPress schema does not expose `promotions` yet
+ * so live destinations, tour packages, and blog posts remain unaffected.
  */
 export async function listPublishedPromotions(
   locale: AppLocale = DEFAULT_LOCALE,
   opts?: { nowMs?: number },
 ): Promise<CmsPromotion[]> {
-  const all = isLiveCmsConfigured()
-    ? await fetchWpGraphQl({
+  let all: CmsPromotion[];
+  if (isLiveCmsConfigured()) {
+    try {
+      all = await fetchWpGraphQl({
         cacheKey: `promotions:${locale}`,
         query: PROMOTIONS_QUERY,
         variables: { locale },
@@ -416,8 +420,14 @@ export async function listPublishedPromotions(
             .array(wpPromotionSchema)
             .parse(coerceNodes(data, "promotions"))
             .map((p) => ({ ...p, locale })),
-      })
-    : getFallbackPromotions(locale);
+      });
+    } catch (err) {
+      logger.warn("cms.wpgraphql_promotions_unavailable", { locale, err });
+      all = [];
+    }
+  } else {
+    all = getFallbackPromotions(locale);
+  }
 
   const nowMs = opts?.nowMs ?? Date.now();
   return all.filter((p) => p.status === "published" && isPromotionOngoing(p, nowMs));

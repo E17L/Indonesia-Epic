@@ -384,4 +384,23 @@ describe("WordPress CMS client (FR-02, BR-1, R7)", () => {
     expect(home.promotions).toHaveLength(3);
     expect(getOffersLayoutMode(home.promotions.length)).toBe("grid");
   });
+
+  it("gracefully returns empty promotions when live WPGraphQL does not expose the promotions field yet", async () => {
+    process.env.WORDPRESS_GRAPHQL_URL = "https://cms.example.test/graphql";
+    resetServerEnvCache();
+
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          errors: [{ message: 'Cannot query field "promotions" on type "RootQuery".' }],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const promos = await listPublishedPromotions("en");
+    warnSpy.mockRestore();
+
+    expect(promos).toEqual([]);
+  });
 });
