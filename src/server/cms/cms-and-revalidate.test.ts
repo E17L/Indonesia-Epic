@@ -425,4 +425,59 @@ describe("WordPress CMS client (FR-02, BR-1, R7)", () => {
       expect(existsSync(diskPath), `Missing placeholder asset on disk: ${diskPath}`).toBe(true);
     }
   });
+
+  it("canonicalizes localized WPGraphQL package IDs to their published EN post ID for schedules and checkout", async () => {
+    process.env.WORDPRESS_GRAPHQL_URL = "https://cms.example.test/graphql";
+    resetServerEnvCache();
+
+    const makePkgNode = (id: number, slug: string, title: string, status = "publish") => ({
+      id,
+      slug,
+      status,
+      title,
+      destinationSlug: "east-java-volcanoes",
+      destinationName: "East Java Highlands",
+      durationDays: 3,
+      durationNights: 2,
+      summary: "Summary",
+      description: "Description",
+      heroImage: { url: "https://cms.indonesiaepic.com/cms/wp-content/uploads/2026/12/pkg-bromo.jpg", alt: "Hero" },
+    });
+
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (_url, init) => {
+      const parsed = JSON.parse(String(init?.body ?? "{}")) as { variables?: { locale?: string } };
+      const loc = parsed.variables?.locale;
+      const nodes =
+        loc === "id"
+          ? [
+              makePkgNode(15, "bromo-sunrise", "Ekspedisi Bromo & Kawah Ijen"),
+              makePkgNode(17, "unpublished-en-tour", "Tur Tanpa EN Terbit"),
+            ]
+          : [
+              makePkgNode(14, "bromo-sunrise", "Bromo & Ijen Crater Highland Expedition"),
+              makePkgNode(16, "unpublished-en-tour", "Draft EN Tour", "draft"),
+            ];
+      return new Response(JSON.stringify({ data: { tourPackages: { nodes } } }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    });
+
+    const idPackages = await listPublishedPackages("id");
+    expect(idPackages.find((p) => p.slug === "bromo-sunrise")?.id).toBe("14");
+
+    const idBySlug = await getPublishedPackageBySlug("bromo-sunrise", "id");
+    expect(idBySlug?.id).toBe("14");
+    expect(idBySlug?.title).toBe("Ekspedisi Bromo & Kawah Ijen");
+
+    // Checkout verification with Admin's EN wpPackageId ("14") succeeds in Indonesian locale
+    await expect(verifyPackagePublished("14", "id")).resolves.toEqual({
+      id: "14",
+      slug: "bromo-sunrise",
+      title: "Ekspedisi Bromo & Kawah Ijen",
+    });
+
+    // If the canonical EN package is draft, verifying its EN ID ("16") in ID locale is rejected (BR-1)
+    await expect(verifyPackagePublished("16", "id")).resolves.toBeNull();
+  });
 });

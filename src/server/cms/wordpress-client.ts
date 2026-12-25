@@ -312,10 +312,11 @@ export async function getPublishedDestinationBySlug(
   return list.find((d) => d.slug === slug) ?? null;
 }
 
-async function loadAllPackages(locale: AppLocale, extraTags: string[] = [], revalidateSeconds?: number): Promise<CmsTourPackage[]> {
-  if (!isLiveCmsConfigured()) {
-    return getFallbackPackages(locale);
-  }
+async function fetchPackagesForLocale(
+  locale: AppLocale,
+  extraTags: string[] = [],
+  revalidateSeconds?: number,
+): Promise<CmsTourPackage[]> {
   return fetchWpGraphQl({
     cacheKey: `packages:${locale}`,
     query: PACKAGES_QUERY,
@@ -324,6 +325,31 @@ async function loadAllPackages(locale: AppLocale, extraTags: string[] = [], reva
     revalidateSeconds,
     parse: (data) => z.array(wpTourPackageSchema).parse(coerceNodes(data, "tourPackages")).map((p) => ({ ...p, locale })),
   });
+}
+
+async function loadAllPackages(locale: AppLocale, extraTags: string[] = [], revalidateSeconds?: number): Promise<CmsTourPackage[]> {
+  if (!isLiveCmsConfigured()) {
+    return getFallbackPackages(locale);
+  }
+  if (locale === DEFAULT_LOCALE) {
+    return fetchPackagesForLocale(locale, extraTags, revalidateSeconds);
+  }
+
+  // Headless WordPress stores EN and localized translations as separate posts sharing a canonical
+  // `slug` (`ie_slug`), while Supabase `tour_schedules.wp_package_id` binds to the canonical EN ID.
+  // Align each localized package's `id` with its published canonical EN counterpart so availability
+  // lookups and localized checkouts resolve seamlessly.
+  const [localized, canonical] = await Promise.all([
+    fetchPackagesForLocale(locale, extraTags, revalidateSeconds),
+    fetchPackagesForLocale(DEFAULT_LOCALE, extraTags, revalidateSeconds),
+  ]);
+  const canonicalIdBySlug = new Map(
+    canonical.filter((p) => p.status === "published").map((p) => [p.slug, p.id]),
+  );
+  return localized.map((p) => ({
+    ...p,
+    id: canonicalIdBySlug.get(p.slug) ?? p.id,
+  }));
 }
 
 /** Lists strictly `published` tour packages (BR-1). */

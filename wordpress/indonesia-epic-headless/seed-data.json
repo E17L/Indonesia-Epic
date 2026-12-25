@@ -1,0 +1,764 @@
+{
+  "destinations": [
+    {
+      "slug": "east-java-volcanoes",
+      "locale": "en",
+      "title": "East Java Highlands",
+      "region": "Java",
+      "tagline": "Dawn over smoking calderas, turquoise crater lakes, and highland waterfalls.",
+      "description": "Home to the Tengger caldera and Mount Ijen, East Java pairs dramatic volcanic landscapes with cool mountain villages and plantation heritage.",
+      "highlights": [
+        "Mount Bromo sea-of-sand sunrise",
+        "Ijen crater rim & turquoise lake",
+        "Tumpak Sewu tiered waterfall"
+      ],
+      "imageFile": "dest-east-java.jpg",
+      "imageAlt": "East Java Highlands Volcanoes"
+    },
+    {
+      "slug": "east-java-volcanoes",
+      "locale": "id",
+      "title": "Dataran Tinggi Jawa Timur",
+      "region": "Jawa",
+      "tagline": "Fajar di atas kaldera aktif, danau kawah biru toska, dan air terjun pegunungan.",
+      "description": "Rumah bagi kaldera Tengger dan Kawah Ijen, Jawa Timur memadukan lanskap vulkanik dramatis dengan desa pegunungan sejuk dan warisan perkebunan.",
+      "highlights": [
+        "Matahari terbit Penanjakan & Lautan Pasir Bromo",
+        "Fenomena api biru & danau asam Kawah Ijen",
+        "Air Terjun Tumpak Sewu"
+      ],
+      "imageFile": "dest-east-java.jpg",
+      "imageAlt": "Pegunungan Vulkanik Dataran Tinggi Jawa Timur"
+    },
+    {
+      "slug": "komodo-flores",
+      "locale": "en",
+      "title": "Komodo & Flores",
+      "region": "East Nusa Tenggara",
+      "tagline": "Phinisi liveaboards, rose-tinted coves, and manta-rich channels.",
+      "description": "Sail through Komodo National Park aboard traditional wooden schooners to hike savanna ridges on Padar and snorkel pristine coral gardens.",
+      "highlights": [
+        "Padar Island three-bay summit",
+        "Ranger-led Komodo dragon walk",
+        "Manta Point & Taka Makassar sandbar"
+      ],
+      "imageFile": "dest-komodo.jpg",
+      "imageAlt": "Komodo National Park & Flores"
+    },
+    {
+      "slug": "komodo-flores",
+      "locale": "id",
+      "title": "Komodo & Flores",
+      "region": "Nusa Tenggara Timur",
+      "tagline": "Pelayaran phinisi, pantai pasir merah muda, dan selat tempat pari manta berenang.",
+      "description": "Berlayar melintasi Taman Nasional Komodo dengan kapal kayu phinisi menuju bukit sabana Pulau Padar dan terumbu karang jernih.",
+      "highlights": [
+        "Puncak tiga teluk Pulau Padar",
+        "Trekking komodo bersama ranger resmi",
+        "Snorkeling Manta Point & Taka Makassar"
+      ],
+      "imageFile": "dest-komodo.jpg",
+      "imageAlt": "Taman Nasional Komodo & Flores"
+    },
+    {
+      "slug": "bali-nusa-penida",
+      "locale": "en",
+      "title": "Bali & Nusa Islands",
+      "region": "Bali",
+      "tagline": "UNESCO subak rice terraces, sea temples, and limestone island cliffs.",
+      "description": "Beyond Bali's southern beaches lie misty highland lakes, artisan valleys around Ubud, and sheer coastal headlands across the Badung Strait.",
+      "highlights": [
+        "Ubud artisan valleys & Jatiluwih terraces",
+        "Kelingking headland & Broken Beach",
+        "Crystal Bay reef drift"
+      ],
+      "imageFile": "dest-bali.jpg",
+      "imageAlt": "Bali & Nusa Penida Coast"
+    },
+    {
+      "slug": "bali-nusa-penida",
+      "locale": "id",
+      "title": "Bali & Kepulauan Nusa",
+      "region": "Bali",
+      "tagline": "Terasering sawah subak UNESCO, pura tepi laut, dan tebing kapur Nusa Penida.",
+      "description": "Lebih dari sekadar pantai selatan, Bali menyimpan danau pegunungan berkabut, lembah seni Ubud, dan tebing megah di seberang Selat Badung.",
+      "highlights": [
+        "Pedesaan budaya Ubud & Jatiluwih",
+        "Tebing Kelingking & Broken Beach",
+        "Snorkeling Crystal Bay"
+      ],
+      "imageFile": "dest-bali.jpg",
+      "imageAlt": "Pesisir Bali & Kepulauan Nusa Penida"
+    },
+    {
+      "slug": "raja-ampat",
+      "locale": "en",
+      "title": "Raja Ampat",
+      "region": "Southwest Papua",
+      "tagline": "Karst lagoons at the heart of Earth's richest marine biodiversity.",
+      "description": "Over a thousand jungle-draped islets shelter calm turquoise lagoons, endemic birds of paradise, and vibrant coral walls.",
+      "highlights": [
+        "Piaynemo karst viewpoint",
+        "Dampier Strait coral gardens",
+        "Dawn bird-of-paradise trek"
+      ],
+      "imageFile": "dest-raja-ampat.jpg",
+      "imageAlt": "Raja Ampat Karst Lagoons"
+    },
+    {
+      "slug": "raja-ampat",
+      "locale": "id",
+      "title": "Raja Ampat",
+      "region": "Papua Barat Daya",
+      "tagline": "Laguna karst di jantung keanekaragaman hayati laut terkaya di dunia.",
+      "description": "Lebih dari seribu pulau karst berhutan tropis menaungi laguna jernih, burung cenderawasih endemik, dan dinding karang warna-warni.",
+      "highlights": [
+        "Panorama gugusan karst Piaynemo",
+        "Terumbu karang Selat Dampier",
+        "Pengamatan burung cenderawasih pagi hari"
+      ],
+      "imageFile": "dest-raja-ampat.jpg",
+      "imageAlt": "Laguna Karst Raja Ampat"
+    }
+  ],
+  "packages": [
+    {
+      "slug": "bromo-sunrise",
+      "locale": "en",
+      "title": "Bromo & Ijen Crater Highland Expedition",
+      "destinationSlug": "east-java-volcanoes",
+      "destinationName": "East Java Highlands",
+      "durationDays": 3,
+      "durationNights": 2,
+      "summary": "4x4 caldera crossing at Mount Bromo followed by a guided dawn ascent of Mount Ijen.",
+      "description": "Designed for photographers and active travelers, this 3-day overland route connects Surabaya and Banyuwangi via Java's two most iconic volcanic landscapes with comfortable highland lodges.",
+      "meetingPoint": "Juanda International Airport (SUB), Surabaya — 09:00 WIB",
+      "inclusions": [
+        "Private AC vehicle & Bromo 4x4 Jeep",
+        "2 nights highland 4-star lodges",
+        "National park permits & licensed guides",
+        "Ijen respirator mask rental"
+      ],
+      "exclusions": [
+        "Flights to Surabaya / from Banyuwangi",
+        "Personal expenses & travel insurance"
+      ],
+      "itinerary": [
+        {
+          "dayNumber": 1,
+          "title": "Surabaya Arrival & Tengger Highlands",
+          "summary": "Meet at Surabaya airport and ascend into the cool Tengger caldera rim for sunset views.",
+          "meals": "Lunch, Dinner",
+          "accommodation": "Lava View Lodge / Jiwa Jawa Resort Bromo"
+        },
+        {
+          "dayNumber": 2,
+          "title": "Bromo Sunrise Crossing & Drive to Licin",
+          "summary": "Pre-dawn 4x4 ride to King Kong Hill, walk the crater rim, then transfer east to the foothills of Mount Ijen.",
+          "meals": "Breakfast, Lunch",
+          "accommodation": "Dialoog / Ketapang Indah Banyuwangi"
+        },
+        {
+          "dayNumber": 3,
+          "title": "Mount Ijen Crater Lake & Ketapang Drop-off",
+          "summary": "Early hike to the turquoise crater rim, breakfast back at the resort, and drop-off at Banyuwangi airport or Bali ferry.",
+          "meals": "Breakfast",
+          "accommodation": null
+        }
+      ],
+      "imageFile": "pkg-bromo.jpg",
+      "imageAlt": "Mount Bromo Sunrise Caldera",
+      "galleryFiles": [
+        {
+          "file": "pkg-bromo.jpg",
+          "alt": "Mount Bromo Caldera"
+        },
+        {
+          "file": "pkg-ijen.jpg",
+          "alt": "Ijen Crater Lake"
+        }
+      ]
+    },
+    {
+      "slug": "bromo-sunrise",
+      "locale": "id",
+      "title": "Ekspedisi Bromo & Kawah Ijen",
+      "destinationSlug": "east-java-volcanoes",
+      "destinationName": "Dataran Tinggi Jawa Timur",
+      "durationDays": 3,
+      "durationNights": 2,
+      "summary": "Penjelajahan kaldera Bromo dengan 4x4 dilanjutkan pendakian fajar ke Kawah Ijen.",
+      "description": "Dirancang bagi pecinta alam dan fotografi, perjalanan darat 3 hari ini menghubungkan Surabaya hingga Banyuwangi melewati dua gunung berapi paling ikonik di Jawa dengan penginapan pegunungan yang nyaman.",
+      "meetingPoint": "Bandara Internasional Juanda (SUB), Surabaya — 09.00 WIB",
+      "inclusions": [
+        "Transportasi AC privat & Jeep 4x4 Bromo",
+        "2 malam hotel bintang 4",
+        "Tiket taman nasional & pemandu lokal",
+        "Masker respirator standar Kawah Ijen"
+      ],
+      "exclusions": [
+        "Tiket pesawat menuju Surabaya / dari Banyuwangi",
+        "Pengeluaran pribadi & asuransi perjalanan"
+      ],
+      "itinerary": [
+        {
+          "dayNumber": 1,
+          "title": "Penjemputan Surabaya & Dataran Tinggi Tengger",
+          "summary": "Penjemputan di Bandara Juanda lalu naik menuju tepi kaldera Tengger untuk menikmati senja.",
+          "meals": "Makan siang, Makan malam",
+          "accommodation": "Lava View Lodge / Jiwa Jawa Resort Bromo"
+        },
+        {
+          "dayNumber": 2,
+          "title": "Sunrise Bromo & Perjalanan ke Banyuwangi",
+          "summary": "Perjalanan dini hari dengan Jeep 4x4 ke Bukit King Kong, mendaki kawah Bromo, lalu menuju kaki Gunung Ijen.",
+          "meals": "Sarapan, Makan siang",
+          "accommodation": "Dialoog / Ketapang Indah Banyuwangi"
+        },
+        {
+          "dayNumber": 3,
+          "title": "Danau Kawah Ijen & Pengantaran Akhir",
+          "summary": "Pendakian pagi ke bibir Kawah Ijen, kembali ke hotel untuk sarapan, lalu pengantaran ke Bandara Banyuwangi atau Pelabuhan Ketapang.",
+          "meals": "Sarapan",
+          "accommodation": null
+        }
+      ],
+      "imageFile": "pkg-bromo.jpg",
+      "imageAlt": "Kaldera Matahari Terbit Gunung Bromo",
+      "galleryFiles": [
+        {
+          "file": "pkg-bromo.jpg",
+          "alt": "Kaldera Gunung Bromo"
+        },
+        {
+          "file": "pkg-ijen.jpg",
+          "alt": "Danau Kawah Ijen"
+        }
+      ]
+    },
+    {
+      "slug": "komodo-phinisi-sailing",
+      "locale": "en",
+      "title": "Komodo Islands 4D3N Phinisi Voyage",
+      "destinationSlug": "komodo-flores",
+      "destinationName": "Komodo & Flores",
+      "durationDays": 4,
+      "durationNights": 3,
+      "summary": "Cruise Labuan Bajo, Padar, Pink Beach, and Manta Point aboard an en-suite wooden phinisi.",
+      "description": "Spend four unhurried days island-hopping through Komodo National Park with full-board chef meals, snorkeling tenders, and ranger-guided wildlife walks.",
+      "meetingPoint": "Komodo Airport (LBJ), Labuan Bajo — 10:30 WITA",
+      "inclusions": [
+        "3 nights AC cabin aboard wooden phinisi",
+        "Full-board meals & refreshments",
+        "Snorkeling gear & tender dinghy",
+        "Labuan Bajo airport transfers"
+      ],
+      "exclusions": [
+        "Domestic flights to/from Labuan Bajo",
+        "Crew gratuities"
+      ],
+      "itinerary": [
+        {
+          "dayNumber": 1,
+          "title": "Embarkation & Kelor–Kalong Sunset",
+          "summary": "Board in Labuan Bajo harbor, snorkel Manjarite reef, and watch flying foxes at dusk off Kalong Island.",
+          "meals": "Lunch, Dinner",
+          "accommodation": "Phinisi Liveaboard Cabin"
+        },
+        {
+          "dayNumber": 2,
+          "title": "Padar Summit, Pink Beach & Komodo Walk",
+          "summary": "Climb Padar for sunrise, relax on Pink Beach, and trek with park rangers to spot Komodo dragons.",
+          "meals": "Breakfast, Lunch, Dinner",
+          "accommodation": "Phinisi Liveaboard Cabin"
+        },
+        {
+          "dayNumber": 3,
+          "title": "Taka Makassar & Manta Point Drift",
+          "summary": "Swim over white-sand Taka Makassar, drift with reef mantas, and snorkel turtle-filled Siaba Besar.",
+          "meals": "Breakfast, Lunch, Dinner",
+          "accommodation": "Phinisi Liveaboard Cabin"
+        },
+        {
+          "dayNumber": 4,
+          "title": "Kanawa Reef & Return to Labuan Bajo",
+          "summary": "Morning reef swim at Kanawa before docking at Labuan Bajo by noon for afternoon flights.",
+          "meals": "Breakfast, Lunch",
+          "accommodation": null
+        }
+      ],
+      "imageFile": "pkg-komodo.jpg",
+      "imageAlt": "Komodo Phinisi Liveaboard",
+      "galleryFiles": [
+        {
+          "file": "pkg-komodo.jpg",
+          "alt": "Padar Bays"
+        }
+      ]
+    },
+    {
+      "slug": "komodo-phinisi-sailing",
+      "locale": "id",
+      "title": "Pelayaran Phinisi Taman Nasional Komodo 4H3M",
+      "destinationSlug": "komodo-flores",
+      "destinationName": "Komodo & Flores",
+      "durationDays": 4,
+      "durationNights": 3,
+      "summary": "Jelajahi Labuan Bajo, Pulau Padar, Pink Beach, dan Manta Point dengan kapal phinisi kabin ber-AC.",
+      "description": "Nikmati empat hari berlayar santai melintasi gugusan pulau Taman Nasional Komodo lengkap dengan hidangan koki di atas kapal, peralatan snorkeling, dan pendampingan ranger.",
+      "meetingPoint": "Bandara Komodo (LBJ), Labuan Bajo — 10.30 WITA",
+      "inclusions": [
+        "3 malam kabin ber-AC di kapal phinisi",
+        "Makan penuh & kudapan harian",
+        "Alat snorkeling & sekoci",
+        "Antar-jemput bandara Labuan Bajo"
+      ],
+      "exclusions": [
+        "Tiket pesawat ke/dari Labuan Bajo",
+        "Tipping kru kapal"
+      ],
+      "itinerary": [
+        {
+          "dayNumber": 1,
+          "title": "Embarkasi Labuan Bajo & Senja Pulau Kalong",
+          "summary": "Naik kapal di Pelabuhan Labuan Bajo, snorkeling di Manjarite, dan menyaksikan ribuan kalong saat matahari terbenam.",
+          "meals": "Makan siang, Makan malam",
+          "accommodation": "Phinisi Liveaboard Cabin"
+        },
+        {
+          "dayNumber": 2,
+          "title": "Puncak Padar, Pink Beach & Trekking Komodo",
+          "summary": "Mendaki Pulau Padar saat fajar, bersantai di Pink Beach, dan trekking bersama ranger melihat komodo.",
+          "meals": "Sarapan, Makan siang, Makan malam",
+          "accommodation": "Phinisi Liveaboard Cabin"
+        },
+        {
+          "dayNumber": 3,
+          "title": "Taka Makassar & Snorkeling Manta Point",
+          "summary": "Berenang di gosong pasir Taka Makassar, bertemu pari manta, dan snorkeling bersama penyu di Siaba Besar.",
+          "meals": "Sarapan, Makan siang, Makan malam",
+          "accommodation": "Phinisi Liveaboard Cabin"
+        },
+        {
+          "dayNumber": 4,
+          "title": "Pulau Kanawa & Kembali ke Labuan Bajo",
+          "summary": "Snorkeling pagi di Pulau Kanawa sebelum bersandar kembali di Labuan Bajo siang hari.",
+          "meals": "Sarapan, Makan siang",
+          "accommodation": null
+        }
+      ],
+      "imageFile": "pkg-komodo.jpg",
+      "imageAlt": "Pelayaran Kapal Phinisi Komodo",
+      "galleryFiles": [
+        {
+          "file": "pkg-komodo.jpg",
+          "alt": "Teluk Pulau Padar"
+        }
+      ]
+    },
+    {
+      "slug": "ubud-nusa-penida-escape",
+      "locale": "en",
+      "title": "Ubud Culture & Nusa Penida Coastal Escape",
+      "destinationSlug": "bali-nusa-penida",
+      "destinationName": "Bali & Nusa Islands",
+      "durationDays": 5,
+      "durationNights": 4,
+      "summary": "Combine Ubud's subak valleys and water temples with two days exploring Nusa Penida's dramatic west and east coasts.",
+      "description": "A balanced five-day Bali itinerary pairing inland cultural walks and culinary workshops with fast-boat island adventures across Nusa Penida.",
+      "meetingPoint": "I Gusti Ngurah Rai International Airport (DPS), Bali — 12:00 WITA",
+      "inclusions": [
+        "4 nights boutique resorts in Ubud & Nusa Penida",
+        "Return fast-boat transfers Sanur–Penida",
+        "Private driver-guide & entrance fees"
+      ],
+      "exclusions": [
+        "Flights to/from Bali",
+        "Independent dinners in Ubud"
+      ],
+      "itinerary": [
+        {
+          "dayNumber": 1,
+          "title": "Arrival & Ubud Ridge Walk",
+          "summary": "Airport pickup, transfer to Ubud, and late-afternoon Campuhan Ridge walk.",
+          "meals": "Welcome dinner",
+          "accommodation": "Ubud Valley Boutique Resort"
+        },
+        {
+          "dayNumber": 2,
+          "title": "Jatiluwih UNESCO Terraces & Highland Temples",
+          "summary": "Guided walk through UNESCO-listed subak canals, coffee farm visit, and Ulun Danu Bratan.",
+          "meals": "Breakfast, Lunch",
+          "accommodation": "Ubud Valley Boutique Resort"
+        },
+        {
+          "dayNumber": 3,
+          "title": "Fast Boat to Nusa Penida West Coast",
+          "summary": "Morning boat from Sanur, visit Kelingking cliff, Angel's Billabong, and sunset at Crystal Bay.",
+          "meals": "Breakfast, Lunch",
+          "accommodation": "Penida Cliffside Bungalows"
+        },
+        {
+          "dayNumber": 4,
+          "title": "Diamond Beach & Return to Southern Bali",
+          "summary": "Explore Atuh and Diamond Beach headlands before afternoon boat back to mainland Bali.",
+          "meals": "Breakfast, Lunch",
+          "accommodation": "Sanur Beachfront Hotel"
+        },
+        {
+          "dayNumber": 5,
+          "title": "Sanur Sunrise & Airport Transfer",
+          "summary": "Leisurely beachfront breakfast and private transfer to DPS airport.",
+          "meals": "Breakfast",
+          "accommodation": null
+        }
+      ],
+      "imageFile": "pkg-bali.jpg",
+      "imageAlt": "Ubud & Nusa Penida Coastal Escape",
+      "galleryFiles": [
+        {
+          "file": "pkg-bali.jpg",
+          "alt": "Nusa Penida Coast"
+        }
+      ]
+    },
+    {
+      "slug": "ubud-nusa-penida-escape",
+      "locale": "id",
+      "title": "Eksplorasi Budaya Ubud & Pesisir Nusa Penida",
+      "destinationSlug": "bali-nusa-penida",
+      "destinationName": "Bali & Kepulauan Nusa",
+      "durationDays": 5,
+      "durationNights": 4,
+      "summary": "Padukan lembah sawah dan pura tirta Ubud dengan dua hari menjelajahi tebing pesisir Nusa Penida.",
+      "description": "Rangkaian lima hari seimbang yang memadukan jalan pagi di persawahan Ubud, lokakarya kuliner Bali, serta penyeberangan cepat ke Nusa Penida.",
+      "meetingPoint": "Bandara Internasional I Gusti Ngurah Rai (DPS), Bali — 12.00 WITA",
+      "inclusions": [
+        "4 malam boutique resort di Ubud & Nusa Penida",
+        "Tiket fast boat pulang-pergi Sanur–Penida",
+        "Transportasi privat & pemandu wisata"
+      ],
+      "exclusions": [
+        "Tiket pesawat ke/dari Bali",
+        "Makan malam bebas di Ubud"
+      ],
+      "itinerary": [
+        {
+          "dayNumber": 1,
+          "title": "Kedatangan Bali & Bukit Campuhan Ubud",
+          "summary": "Penjemputan bandara menuju Ubud dilanjutkan jalan sore di Bukit Campuhan.",
+          "meals": "Makan malam sambutan",
+          "accommodation": "Ubud Valley Boutique Resort"
+        },
+        {
+          "dayNumber": 2,
+          "title": "Terasering Jatiluwih & Pura Pegunungan",
+          "summary": "Menyusuri saluran irigasi subak Jatiluwih, kebun kopi pegunungan, dan Pura Ulun Danu Bratan.",
+          "meals": "Sarapan, Makan siang",
+          "accommodation": "Ubud Valley Boutique Resort"
+        },
+        {
+          "dayNumber": 3,
+          "title": "Menyeberang ke Pesisir Barat Nusa Penida",
+          "summary": "Penyeberangan pagi dari Sanur, mengunjungi Tebing Kelingking, Angel's Billabong, dan senja di Crystal Bay.",
+          "meals": "Sarapan, Makan siang",
+          "accommodation": "Penida Cliffside Bungalows"
+        },
+        {
+          "dayNumber": 4,
+          "title": "Diamond Beach & Kembali ke Bali",
+          "summary": "Menjelajahi Pantai Atuh dan Diamond Beach sebelum kembali ke daratan Bali sore hari.",
+          "meals": "Sarapan, Makan siang",
+          "accommodation": "Sanur Beachfront Hotel"
+        },
+        {
+          "dayNumber": 5,
+          "title": "Pagi Pantai Sanur & Pengantaran Bandara",
+          "summary": "Sarapan santai di tepi Pantai Sanur dan pengantaran privat ke Bandara Ngurah Rai.",
+          "meals": "Sarapan",
+          "accommodation": null
+        }
+      ],
+      "imageFile": "pkg-bali.jpg",
+      "imageAlt": "Eksplorasi Budaya Ubud & Pesisir Nusa Penida",
+      "galleryFiles": [
+        {
+          "file": "pkg-bali.jpg",
+          "alt": "Pesisir Nusa Penida"
+        }
+      ]
+    },
+    {
+      "slug": "raja-ampat-karst-odyssey",
+      "locale": "en",
+      "title": "Raja Ampat Karst Lagoons & Reef Odyssey",
+      "destinationSlug": "raja-ampat",
+      "destinationName": "Raja Ampat",
+      "durationDays": 5,
+      "durationNights": 4,
+      "summary": "Stay in overwater eco-bungalows and explore Piaynemo, Arborek, and Dampier Strait reefs by speedboat.",
+      "description": "Starting from Sorong, this five-day marine expedition combines iconic karst lookouts, community village visits, and world-renowned house reefs.",
+      "meetingPoint": "Domine Eduard Osok Airport (SOQ), Sorong — 08:00 WIT",
+      "inclusions": [
+        "4 nights overwater eco-lodge in Waigeo",
+        "Inter-island speedboat & Raja Ampat marine park permit",
+        "Full-board meals"
+      ],
+      "exclusions": [
+        "Flights to/from Sorong",
+        "Scuba tank & dive gear rental"
+      ],
+      "itinerary": [
+        {
+          "dayNumber": 1,
+          "title": "Sorong Ferry to Waisai & Eco-Lodge Check-in",
+          "summary": "Transfer to Sorong harbor, cross to Waigeo Island, and snorkel the house reef.",
+          "meals": "Lunch, Dinner",
+          "accommodation": "Waigeo Overwater Eco-Lodge"
+        },
+        {
+          "dayNumber": 2,
+          "title": "Piaynemo Karst Summit & Arborek Village",
+          "summary": "Climb wooden stairs over emerald lagoons at Piaynemo and snorkel Arborek jetty.",
+          "meals": "Breakfast, Lunch, Dinner",
+          "accommodation": "Waigeo Overwater Eco-Lodge"
+        },
+        {
+          "dayNumber": 3,
+          "title": "Yenkoranu Reefs & Pasir Timbul Sandbar",
+          "summary": "Full-day reef excursion across the Dampier Strait finishing on a tidal white sandbar.",
+          "meals": "Breakfast, Lunch, Dinner",
+          "accommodation": "Waigeo Overwater Eco-Lodge"
+        },
+        {
+          "dayNumber": 4,
+          "title": "Red Bird of Paradise Forest Walk",
+          "summary": "Dawn rainforest walk with local conservation guides followed by kayak lagoon exploration.",
+          "meals": "Breakfast, Lunch, Dinner",
+          "accommodation": "Waigeo Overwater Eco-Lodge"
+        },
+        {
+          "dayNumber": 5,
+          "title": "Return Crossing to Sorong",
+          "summary": "Morning transfer back to Sorong harbor and airport drop-off.",
+          "meals": "Breakfast",
+          "accommodation": null
+        }
+      ],
+      "imageFile": "pkg-raja.jpg",
+      "imageAlt": "Raja Ampat Piaynemo Lagoon",
+      "galleryFiles": [
+        {
+          "file": "pkg-raja.jpg",
+          "alt": "Piaynemo Lagoon"
+        }
+      ]
+    },
+    {
+      "slug": "raja-ampat-karst-odyssey",
+      "locale": "id",
+      "title": "Ekspedisi Laguna Karst & Terumbu Raja Ampat",
+      "destinationSlug": "raja-ampat",
+      "destinationName": "Raja Ampat",
+      "durationDays": 5,
+      "durationNights": 4,
+      "summary": "Menginap di eco-resort atas air sambil menjelajahi Piaynemo, Desa Arborek, dan terumbu Selat Dampier.",
+      "description": "Dimulai dari Sorong, ekspedisi bahari lima hari ini menggabungkan puncak gugusan pulau karst, kunjungan desa wisata Arborek, dan spot snorkeling kelas dunia.",
+      "meetingPoint": "Bandara Domine Eduard Osok (SOQ), Sorong — 08.00 WIT",
+      "inclusions": [
+        "4 malam eco-lodge tepi laut di Waigeo",
+        "Kapal cepat antar-pulau & tiket PIN Raja Ampat",
+        "Makan penuh 3x sehari"
+      ],
+      "exclusions": [
+        "Tiket pesawat ke/dari Sorong",
+        "Sewa alat selam scuba"
+      ],
+      "itinerary": [
+        {
+          "dayNumber": 1,
+          "title": "Penyeberangan Sorong–Waisai & Check-in Resort",
+          "summary": "Transfer ke pelabuhan Sorong, menyeberang ke Pulau Waigeo, dan snorkeling di dermaga resort.",
+          "meals": "Makan siang, Makan malam",
+          "accommodation": "Waigeo Overwater Eco-Lodge"
+        },
+        {
+          "dayNumber": 2,
+          "title": "Puncak Karst Piaynemo & Desa Wisata Arborek",
+          "summary": "Mendaki tangga kayu menuju panorama laguna Piaynemo dan snorkeling di dermaga Arborek.",
+          "meals": "Sarapan, Makan siang, Makan malam",
+          "accommodation": "Waigeo Overwater Eco-Lodge"
+        },
+        {
+          "dayNumber": 3,
+          "title": "Terumbu Yenkoranu & Pasir Timbul",
+          "summary": "Eksplorasi terumbu karang Selat Dampier sehari penuh ditutup bersantai di Pasir Timbul.",
+          "meals": "Sarapan, Makan siang, Makan malam",
+          "accommodation": "Waigeo Overwater Eco-Lodge"
+        },
+        {
+          "dayNumber": 4,
+          "title": "Pengamatan Cenderawasih Merah di Hutan Waigeo",
+          "summary": "Trekking fajar bersama pemandu konservasi lokal melihat cenderawasih merah lalu berkayak di laguna.",
+          "meals": "Sarapan, Makan siang, Makan malam",
+          "accommodation": "Waigeo Overwater Eco-Lodge"
+        },
+        {
+          "dayNumber": 5,
+          "title": "Kembali ke Sorong & Pengantaran Bandara",
+          "summary": "Penyeberangan pagi kembali ke Sorong dan pengantaran ke bandara.",
+          "meals": "Sarapan",
+          "accommodation": null
+        }
+      ],
+      "imageFile": "pkg-raja.jpg",
+      "imageAlt": "Laguna Karst Piaynemo Raja Ampat",
+      "galleryFiles": [
+        {
+          "file": "pkg-raja.jpg",
+          "alt": "Laguna Piaynemo"
+        }
+      ]
+    }
+  ],
+  "posts": [
+    {
+      "slug": "best-months-to-visit-komodo-and-east-java",
+      "locale": "en",
+      "title": "When to Go: Dry-Season Windows for Komodo Sailing & East Java Volcanoes",
+      "excerpt": "How monsoon winds, sea visibility, and highland temperatures shape trip planning between April and November.",
+      "contentHtml": "<p>Indonesia's dry trade-wind window between May and October brings crisp starlit mornings on Mount Bromo and calm crossings through Komodo National Park.</p><h2>Planning Essentials</h2><ul><li>Pack a windproof mid-layer for 8–12°C pre-dawn temperatures on the Tengger rim.</li><li>Lock in liveaboard cabins at least four weeks ahead for July and August departures.</li></ul>",
+      "category": "Seasonal Planning",
+      "authorName": "Nadia Pratama",
+      "publishedAt": "2026-11-15 08:00:00",
+      "readingMinutes": 5,
+      "imageFile": "post-seasonal.jpg",
+      "imageAlt": "Komodo & East Java Dry Season Guide"
+    },
+    {
+      "slug": "best-months-to-visit-komodo-and-east-java",
+      "locale": "id",
+      "title": "Waktu Terbaik Berlibur: Musim Cerah untuk Komodo & Gunung Berapi Jawa Timur",
+      "excerpt": "Bagaimana arah angin musim, kejernihan laut, dan suhu pegunungan memengaruhi rencana perjalanan April hingga November.",
+      "contentHtml": "<p>Musim kemarau dari Mei hingga Oktober menawarkan langit cerah di kaldera Bromo sekaligus perairan tenang di Selat Komodo.</p><h2>Tips Persiapan</h2><ul><li>Bawa jaket hangat untuk suhu 8–12°C saat fajar di Penanjakan.</li><li>Pesan jadwal pelayaran minimal 4 minggu sebelum keberangkatan musim puncak Juli–Agustus.</li></ul>",
+      "category": "Panduan Musim",
+      "authorName": "Nadia Pratama",
+      "publishedAt": "2026-11-15 08:00:00",
+      "readingMinutes": 5,
+      "imageFile": "post-seasonal.jpg",
+      "imageAlt": "Panduan Musim Cerah Komodo & Jawa Timur"
+    },
+    {
+      "slug": "packing-for-volcanic-sunrise-treks",
+      "locale": "en",
+      "title": "Field Checklist: Packing Light for Volcanic Sunrise Treks in Java",
+      "excerpt": "Footwear, layering, headlamps, and camera protection against fine volcanic ash.",
+      "contentHtml": "<p>Pre-dawn volcano ascents in East Java don't require technical mountaineering gear, yet smart layering makes all the difference when waiting for first light along windy ridges.</p><p>Choose trail shoes with lugged soles and keep spare camera batteries in an inner pocket against the chill.</p>",
+      "category": "Gear & Preparation",
+      "authorName": "Raka Wijaya",
+      "publishedAt": "2026-11-24 08:00:00",
+      "readingMinutes": 4,
+      "imageFile": "post-packing.jpg",
+      "imageAlt": "Volcanic Sunrise Trek Packing Guide"
+    },
+    {
+      "slug": "packing-for-volcanic-sunrise-treks",
+      "locale": "id",
+      "title": "Daftar Perlengkapan Ringkas untuk Pendakian Sunrise Gunung di Jawa",
+      "excerpt": "Pilihan alas kaki, lapisan pakaian hangat, senter kepala, dan pelindung kamera dari debu vulkanik.",
+      "contentHtml": "<p>Pendakian fajar di Bromo dan Ijen tidak memerlukan peralatan teknis berat, namun persiapan lapisan pakaian sangat menentukan kenyamanan Anda.</p><p>Gunakan sepatu bersol cengkeram baik dan simpan baterai cadangan di saku dalam agar tetap hangat.</p>",
+      "category": "Perlengkapan",
+      "authorName": "Raka Wijaya",
+      "publishedAt": "2026-11-24 08:00:00",
+      "readingMinutes": 4,
+      "imageFile": "post-packing.jpg",
+      "imageAlt": "Panduan Perlengkapan Pendakian Sunrise Gunung di Jawa"
+    }
+  ],
+  "promotions": [
+    {
+      "slug": "dry-season-early-bird",
+      "locale": "en",
+      "eyebrow": "Indonesia Epic exclusive",
+      "highlightLabel": "Up to 15% off",
+      "title": "Dry season travel deals",
+      "summary": "Bromo, Ijen & highland departures",
+      "validUntilLabel": "Book by 30 May 2027",
+      "ctaLabel": "Book now",
+      "href": "/packages/bromo-sunrise",
+      "tone": "brand",
+      "startsAt": null,
+      "endsAt": null
+    },
+    {
+      "slug": "dry-season-early-bird",
+      "locale": "id",
+      "eyebrow": "Eksklusif Indonesia Epic",
+      "highlightLabel": "Hemat hingga 15%",
+      "title": "Promo musim kemarau",
+      "summary": "Keberangkatan Bromo, Ijen & dataran tinggi",
+      "validUntilLabel": "Pesan s.d. 30 Mei 2027",
+      "ctaLabel": "Pesan sekarang",
+      "href": "/packages/bromo-sunrise",
+      "tone": "brand",
+      "startsAt": null,
+      "endsAt": null
+    },
+    {
+      "slug": "komodo-cabin-perk",
+      "locale": "en",
+      "eyebrow": "Sail together",
+      "highlightLabel": "Free harbor transfer",
+      "title": "Komodo phinisi perks",
+      "summary": "Transfers, snorkel gear & more",
+      "validUntilLabel": "2+ travelers",
+      "ctaLabel": "Explore deals",
+      "href": "/packages/komodo-phinisi-sailing",
+      "tone": "warm",
+      "startsAt": null,
+      "endsAt": null
+    },
+    {
+      "slug": "komodo-cabin-perk",
+      "locale": "id",
+      "eyebrow": "Berlayar bersama",
+      "highlightLabel": "Gratis antar-jemput",
+      "title": "Bonus pelayaran Komodo",
+      "summary": "Antar-jemput, alat snorkel & lainnya",
+      "validUntilLabel": "Min. 2 peserta",
+      "ctaLabel": "Lihat promo",
+      "href": "/packages/komodo-phinisi-sailing",
+      "tone": "warm",
+      "startsAt": null,
+      "endsAt": null
+    },
+    {
+      "slug": "bali-midweek-escape",
+      "locale": "en",
+      "eyebrow": "Quieter trails",
+      "highlightLabel": "Flexible dates",
+      "title": "Midweek Bali escapes",
+      "summary": "Ubud terraces & Nusa Penida",
+      "validUntilLabel": "Tue–Thu departures",
+      "ctaLabel": "View trip",
+      "href": "/packages/ubud-nusa-penida-escape",
+      "tone": "mint",
+      "startsAt": null,
+      "endsAt": null
+    },
+    {
+      "slug": "bali-midweek-escape",
+      "locale": "id",
+      "eyebrow": "Rute tenang",
+      "highlightLabel": "Jadwal fleksibel",
+      "title": "Liburan tengah pekan Bali",
+      "summary": "Terasering Ubud & Nusa Penida",
+      "validUntilLabel": "Jadwal Selasa–Kamis",
+      "ctaLabel": "Lihat paket",
+      "href": "/packages/ubud-nusa-penida-escape",
+      "tone": "mint",
+      "startsAt": null,
+      "endsAt": null
+    }
+  ]
+}
