@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 
 export interface HeroSlide {
   id: string;
@@ -12,12 +13,28 @@ export interface HeroSlide {
   caption: string;
 }
 
-const CYCLE_INTERVAL_MS = 4500;
+const CYCLE_INTERVAL_MS = 5000;
+const CROSSFADE_CLEAR_MS = 1250;
 
-export function HomeHeroShowcase({ slides }: { slides: HeroSlide[] }) {
+export function HomeHeroShowcase({
+  slides,
+  title,
+  subtitle,
+  primaryCtaLabel,
+  secondaryCtaLabel,
+}: {
+  slides: HeroSlide[];
+  title: string;
+  subtitle: string;
+  primaryCtaLabel: string;
+  secondaryCtaLabel: string;
+}) {
   const t = useTranslations("home");
   const count = slides.length;
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [slideState, setSlideState] = useState<{ active: number; previous: number | null }>({
+    active: 0,
+    previous: null,
+  });
   const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
@@ -29,129 +46,153 @@ export function HomeHeroShowcase({ slides }: { slides: HeroSlide[] }) {
       return;
     }
 
-    const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % count);
+    const timer = window.setTimeout(() => {
+      setSlideState((prev) => ({
+        active: (prev.active + 1) % count,
+        previous: prev.active,
+      }));
     }, CYCLE_INTERVAL_MS);
 
-    return () => window.clearInterval(timer);
-  }, [count, isPaused]);
+    return () => window.clearTimeout(timer);
+  }, [count, isPaused, slideState.active]);
 
-  if (count === 0) return null;
+  useEffect(() => {
+    if (slideState.previous === null) return;
+    const clearTimer = window.setTimeout(() => {
+      setSlideState((prev) => ({ ...prev, previous: null }));
+    }, CROSSFADE_CLEAR_MS);
 
-  const primaryIndex = activeIndex % count;
-  const secondaryIndex = (primaryIndex + 1) % count;
-  const primarySlide = slides[primaryIndex]!;
-  const secondarySlide = slides[secondaryIndex]!;
+    return () => window.clearTimeout(clearTimer);
+  }, [slideState.active, slideState.previous]);
 
-  const advanceSlide = () => {
+  const currentIndex = count > 0 ? slideState.active % count : 0;
+  const prevIndex = slideState.previous;
+  const previewIndices: number[] = [];
+  if (count > 1) previewIndices.push((currentIndex + 1) % count);
+  if (count > 2) previewIndices.push((currentIndex + 2) % count);
+
+  function selectSlide(targetIndex: number) {
     if (count < 2) return;
-    setActiveIndex((prev) => (prev + 1) % count);
-  };
+    setSlideState((prev) => {
+      const normalized = ((targetIndex % count) + count) % count;
+      if (normalized === prev.active) return prev;
+      return { active: normalized, previous: prev.active };
+    });
+  }
 
   return (
-    <div
-      className={isPaused ? "hero-showcase hero-showcase-paused" : "hero-showcase"}
-      role="region"
-      aria-roledescription="carousel"
+    <section
+      className={isPaused ? "hero-atlas hero-atlas-paused" : "hero-atlas"}
       aria-label={t("heroGalleryLabel")}
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onFocus={() => setIsPaused(true)}
-      onBlur={() => setIsPaused(false)}
     >
-      <div className="hero-showcase-grid">
-        <figure className="hero-photo-figure hero-photo-primary-figure">
-          <div className="hero-photo-frame hero-photo-primary">
-            {slides.map((slide, idx) => {
-              const isCurrent = idx === primaryIndex;
-              const isPrevious = count > 1 && idx === (primaryIndex - 1 + count) % count;
-              const slideClass = isCurrent
-                ? "hero-slide hero-slide-primary-active"
-                : isPrevious
-                  ? "hero-slide hero-slide-primary-exit"
-                  : "hero-slide";
-              return (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  key={`primary-${slide.id}`}
-                  src={slide.url}
-                  alt={slide.alt}
-                  width={slide.width}
-                  height={slide.height}
-                  className={slideClass}
-                  aria-hidden={!isCurrent}
-                  loading={idx === 0 ? "eager" : "lazy"}
-                />
-              );
-            })}
-          </div>
-          <figcaption
-            key={`primary-cap-${primarySlide.id}`}
-            className="annotation-caption hero-caption-animate"
-          >
-            {primarySlide.caption}
-          </figcaption>
-        </figure>
-
-        {count > 1 ? (
-          <figure className="hero-photo-figure hero-photo-secondary-figure">
-            <button
-              type="button"
-              className="hero-photo-frame hero-photo-secondary hero-photo-trigger"
-              onClick={advanceSlide}
-              aria-label={t("heroNextPhoto", { caption: secondarySlide.caption })}
-            >
-              {slides.map((slide, idx) => {
-                const isCurrent = idx === secondaryIndex;
-                const isPrevious = idx === primaryIndex;
-                const slideClass = isCurrent
-                  ? "hero-slide hero-slide-secondary-active"
-                  : isPrevious
-                    ? "hero-slide hero-slide-secondary-exit"
-                    : "hero-slide";
-                return (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    key={`secondary-${slide.id}`}
-                    src={slide.url}
-                    alt={slide.alt}
-                    width={slide.width}
-                    height={slide.height}
-                    className={slideClass}
-                    aria-hidden={!isCurrent}
-                    loading="lazy"
-                  />
-                );
-              })}
-            </button>
-            <figcaption
-              key={`secondary-cap-${secondarySlide.id}`}
-              className="annotation-caption hero-caption-animate"
-            >
-              {secondarySlide.caption}
-            </figcaption>
-          </figure>
-        ) : null}
+      {/* Full-bleed cycling photographic backdrop */}
+      <div className="hero-atlas-backdrop" aria-hidden="true">
+        {slides.map((slide, idx) => {
+          const isCurrent = idx === currentIndex;
+          const isPrevious = prevIndex !== null && idx === prevIndex && idx !== currentIndex;
+          const slideClass = isCurrent
+            ? "hero-atlas-bg-slide hero-atlas-bg-active"
+            : isPrevious
+              ? "hero-atlas-bg-slide hero-atlas-bg-exit"
+              : "hero-atlas-bg-slide";
+          return (
+            <div key={`bg-${slide.id}`} className={slideClass}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={slide.url}
+                alt=""
+                width={slide.width}
+                height={slide.height}
+                className="hero-atlas-bg-img"
+                loading="eager"
+                decoding="async"
+              />
+            </div>
+          );
+        })}
+        <div className="hero-atlas-scrim-bottom" />
+        <div className="hero-atlas-scrim-left" />
       </div>
 
-      {count > 1 ? (
-        <div className="hero-showcase-dots" role="group" aria-label={t("heroGalleryLabel")}>
-          {slides.map((slide, idx) => (
-            <button
-              key={`dot-${slide.id}`}
-              type="button"
-              className={
-                idx === primaryIndex
-                  ? "hero-showcase-dot hero-showcase-dot-active"
-                  : "hero-showcase-dot"
-              }
-              aria-label={t("heroSelectPhoto", { index: idx + 1, caption: slide.caption })}
-              aria-pressed={idx === primaryIndex}
-              onClick={() => setActiveIndex(idx)}
-            />
-          ))}
+      {/* Foreground content grid */}
+      <div className="container hero-atlas-grid">
+        <div className="hero-atlas-copy">
+          <span className="hero-accent-rule" aria-hidden="true" />
+          <h1>{title}</h1>
+          <p>{subtitle}</p>
+          <div className="hero-actions">
+            <Link href="/packages" className="btn btn-primary hero-atlas-cta">
+              {primaryCtaLabel}
+            </Link>
+            <Link href="/destinations" className="hero-atlas-link">
+              {secondaryCtaLabel}{" "}
+              <span className="link-arrow" aria-hidden="true">
+                →
+              </span>
+            </Link>
+          </div>
         </div>
-      ) : null}
-    </div>
+
+        {count > 1 ? (
+          <div
+            className="hero-atlas-showcase"
+            role="region"
+            aria-roledescription="carousel"
+            aria-label={t("heroGalleryLabel")}
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+            onFocus={() => setIsPaused(true)}
+            onBlur={() => setIsPaused(false)}
+          >
+            <div className="hero-atlas-thumbs">
+              {previewIndices.map((slideIdx) => {
+                const slide = slides[slideIdx]!;
+                return (
+                  <figure key={`preview-${slide.id}`} className="hero-atlas-thumb-figure">
+                    <button
+                      type="button"
+                      className="hero-atlas-thumb-trigger"
+                      onClick={() => selectSlide(slideIdx)}
+                      aria-label={t("heroNextPhoto", { caption: slide.caption })}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={slide.url}
+                        alt={slide.alt}
+                        width={slide.width}
+                        height={slide.height}
+                        className="hero-atlas-thumb-img"
+                        loading="eager"
+                        decoding="async"
+                      />
+                    </button>
+                    <figcaption className="annotation-caption hero-atlas-caption">
+                      {slide.caption}
+                    </figcaption>
+                  </figure>
+                );
+              })}
+            </div>
+
+            <div className="hero-atlas-dots" role="group" aria-label={t("heroGalleryLabel")}>
+              {slides.map((slide, idx) => (
+                <button
+                  key={`dot-${slide.id}`}
+                  type="button"
+                  className={
+                    idx === currentIndex
+                      ? "hero-atlas-dot hero-atlas-dot-active"
+                      : "hero-atlas-dot"
+                  }
+                  aria-label={t("heroSelectPhoto", { index: idx + 1, caption: slide.caption })}
+                  aria-pressed={idx === currentIndex}
+                  onClick={() => selectSlide(idx)}
+                />
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </section>
   );
 }

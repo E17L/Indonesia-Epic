@@ -2,7 +2,8 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BlogPostCard, DestinationCard, PackageCard } from "@/components/b2c/CatalogCards";
+import { BlogPostCard, PackageCard } from "@/components/b2c/CatalogCards";
+import { HomeDestinationsBento } from "@/components/b2c/HomeDestinationsBento";
 import { HomeHeroShowcase, type HeroSlide } from "@/components/b2c/HomeHeroShowcase";
 import { NewsletterSection } from "@/components/b2c/NewsletterSection";
 import { PromotionsSection } from "@/components/b2c/PromotionsSection";
@@ -30,11 +31,27 @@ export async function generateMetadata({
   };
 }
 
+const PREFERRED_HERO_SLUGS = [
+  "east-java-volcanoes",
+  "raja-ampat",
+  "bali-nusa-penida",
+  "komodo-flores",
+];
+
 function buildHeroSlides(data: Awaited<ReturnType<typeof getHomePageData>>): HeroSlide[] {
   const seenUrls = new Set<string>();
   const slides: HeroSlide[] = [];
 
-  for (const dest of data.featuredDestinations) {
+  // Open on the dramatic volcanic sunrise hero (East Java), with Raja Ampat & Bali queued next
+  const orderedDestinations = [...data.featuredDestinations].sort((a, b) => {
+    const idxA = PREFERRED_HERO_SLUGS.indexOf(a.slug);
+    const idxB = PREFERRED_HERO_SLUGS.indexOf(b.slug);
+    const rankA = idxA === -1 ? 99 : idxA;
+    const rankB = idxB === -1 ? 99 : idxB;
+    return rankA - rankB;
+  });
+
+  for (const dest of orderedDestinations) {
     if (seenUrls.has(dest.heroImage.url)) continue;
     seenUrls.add(dest.heroImage.url);
     slides.push({
@@ -82,7 +99,6 @@ export default async function StorefrontHomePage({
   );
   const heroSlides = buildHeroSlides(data);
 
-  const [primaryDestination, ...secondaryDestinations] = data.featuredDestinations;
   const [featuredPackage, ...secondaryPackages] = data.featuredPackages;
   const [primaryPost, ...secondaryPosts] = data.latestPosts;
 
@@ -91,61 +107,19 @@ export default async function StorefrontHomePage({
 
   return (
     <main>
-      <section className="hero-editorial">
-        <div className="container hero-editorial-grid">
-          <div className="hero-editorial-copy">
-            <span className="hero-accent-rule" aria-hidden="true" />
-            <h1>{t("heroTitle")}</h1>
-            <p>{t("heroSubtitle")}</p>
-            <div className="hero-actions">
-              <Link href="/packages" className="btn btn-primary">
-                {t("browsePackages")}
-              </Link>
-              <Link href="/destinations" className="section-link">
-                {t("exploreDestinations")}{" "}
-                <span className="link-arrow" aria-hidden="true">
-                  →
-                </span>
-              </Link>
-            </div>
-          </div>
-
-          <HomeHeroShowcase slides={heroSlides} />
-        </div>
-      </section>
+      <HomeHeroShowcase
+        slides={heroSlides}
+        title={t("heroTitle")}
+        subtitle={t("heroSubtitle")}
+        primaryCtaLabel={t("browsePackages")}
+        secondaryCtaLabel={t("exploreDestinations")}
+      />
 
       <PromotionsSection promotions={data.promotions} />
 
-      <section className="section section-surface">
-        <div className="container destinations-bento-section">
-          <div className="destinations-bento-intro" data-reveal="">
-            <h2>{t("featuredDestinations")}</h2>
-            <Link href="/destinations" className="section-link">
-              {t("viewAllDestinations")}{" "}
-              <span className="link-arrow" aria-hidden="true">
-                →
-              </span>
-            </Link>
-          </div>
+      <HomeDestinationsBento destinations={data.featuredDestinations} />
 
-          <div className="destinations-bento-grid">
-            {primaryDestination ? (
-              <div className="destinations-bento-lead">
-                <DestinationCard destination={primaryDestination} variant="overlay" />
-              </div>
-            ) : null}
-            {secondaryDestinations.slice(0, 2).length > 0 ? (
-              <div className="destinations-bento-stack">
-                {secondaryDestinations.slice(0, 2).map((d) => (
-                  <DestinationCard key={d.id} destination={d} variant="overlay" />
-                ))}
-              </div>
-            ) : null}
-          </div>
-        </div>
-      </section>
-
-      <section className="section section-canvas">
+      <section className="section section-atlas-periwinkle">
         <div className="container form-stack">
           <div className="section-header" data-reveal="">
             <h2 className="heading-navy">{t("featuredPackages")}</h2>
@@ -180,7 +154,7 @@ export default async function StorefrontHomePage({
         </div>
       </section>
 
-      <section className="section section-surface">
+      <section className="section section-atlas-gallery">
         <div className="container">
           <div className="section-header" data-reveal="">
             <h2 className="heading-navy">{t("latestJournal")}</h2>

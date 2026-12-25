@@ -8,10 +8,13 @@
 
 export const appTheme = {
   colors: {
-    // Surfaces & backgrounds (Java–Bali Map theme)
+    // Surfaces & backgrounds (Indonesia Travel Atlas theme)
     background: "#f5f6fc",
     surface: "#ffffff",
     surfaceMuted: "#eff0ff",
+    surfaceAtlasGallery: "#fafbfe",
+    surfaceAtlasPeriwinkle: "#eaeeff",
+    surfaceAtlasPeriwinkleDeep: "#d6dffc",
     surfaceMint: "rgba(193, 230, 209, 0.45)",
     surfaceSkeleton: "#d2d5e8",
     headerBackdrop: "rgba(255, 255, 255, 0.94)",
@@ -20,6 +23,16 @@ export const appTheme = {
     heroGradientStart: "#020284",
     heroGradientEnd: "#1211ca",
     heroOverlayHover: "rgba(255, 255, 255, 0.12)",
+    heroPhotoFallbackBg: "#080b16",
+    heroPhotoScrimLeft:
+      "linear-gradient(90deg, rgba(8, 11, 22, 0.92) 0%, rgba(8, 11, 22, 0.81) 30%, rgba(8, 11, 22, 0.52) 46%, rgba(8, 11, 22, 0.14) 63%, rgba(8, 11, 22, 0) 81%, rgba(8, 11, 22, 0) 100%)",
+    heroPhotoScrimBottom:
+      "linear-gradient(180deg, rgba(8, 11, 22, 0) 0%, rgba(8, 11, 22, 0) 54%, rgba(8, 11, 22, 0.12) 70%, rgba(8, 11, 22, 0.76) 100%)",
+    heroCtaEdge: "rgba(255, 255, 255, 0.24)",
+    heroDotInactive: "rgba(255, 255, 255, 0.56)",
+    heroDotTrack: "rgba(255, 255, 255, 0.32)",
+    heroThumbBorder: "rgba(255, 255, 255, 0.26)",
+    newsletterGradient: "linear-gradient(90deg, #eaeeff 0%, #eaeeff 52%, #d6dffc 100%)",
     footerBg: "#020284",
     footerCardBg: "#1211ca",
 
@@ -42,9 +55,12 @@ export const appTheme = {
 
     // Borders & elevation
     border: "#e0e3ef",
+    borderAtlas: "#cdd7ea",
     borderOnHero: "rgba(255, 255, 255, 0.35)",
     cardOverlayScrim: "linear-gradient(to top, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.28) 52%, rgba(0, 0, 0, 0) 100%)",
     shadowPill: "0 1px 2px rgba(2, 2, 132, 0.08)",
+    shadowAtlasCard: "0 10px 28px -12px rgba(2, 2, 132, 0.12)",
+    shadowHeroThumb: "0 12px 26px -8px rgba(8, 11, 22, 0.55)",
     shadowCardHover: "0 12px 28px -12px rgba(2, 2, 132, 0.16)",
 
     // Semantic badges & states
