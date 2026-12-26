@@ -318,7 +318,7 @@ img {
   animation: fadeSlideUp 620ms cubic-bezier(0.22, 1, 0.36, 1) 230ms both;
 }
 
-.hero-atlas-cta {
+.btn.hero-atlas-cta {
   padding: 0.85rem 1.5rem;
   border-color: var(--color-hero-cta-edge);
   box-shadow: var(--color-shadow-hero-thumb);
@@ -393,7 +393,7 @@ img {
   transform: scale(1.06);
 }
 
-.hero-atlas-caption {
+.hero-atlas .hero-atlas-caption {
   color: var(--color-ink-on-hero);
   white-space: nowrap;
   overflow: hidden;
